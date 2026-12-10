@@ -1046,6 +1046,13 @@ if (!reduced && !snap) {
   scrollTo({ top: r.offsetTop + r.offsetHeight / 2 - innerHeight / 2, behavior: reduced ? "auto" : "smooth" });
 }));
 
+// Home button: fly back to the takeoff pad from any stop
+document.getElementById("homeBtn").addEventListener("click", (e) => {
+  e.preventDefault();
+  document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+  scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+});
+
 /* ---------- reveal cards ---------- */
 const io = new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting && en.target.classList.add("in")), { threshold: 0.3 });
 sections.forEach((s) => io.observe(s));
