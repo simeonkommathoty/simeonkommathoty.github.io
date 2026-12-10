@@ -1101,7 +1101,7 @@ function frame() {
 
   // camera
   off.copy(CAM[i]).lerp(CAM[i + 1], e);
-  if (mobile()) off.multiplyScalar(1.25);
+  if (mobile()) off.multiplyScalar(1.5);
   camTarget.copy(drone.position).add(off);
   camTarget.x += mouse.x * 1.2; camTarget.y -= mouse.y * 0.8;
   if (!camInit) { camera.position.copy(camTarget); camInit = true; }
@@ -1111,7 +1111,7 @@ function frame() {
   camera.lookAt(drone.position);
   const wantShift = mobile() ? 0 : lerp(SHIFT[i], SHIFT[i + 1], e);
   shift = snap ? wantShift : lerp(shift, wantShift, 0.15);
-  shiftY = lerp(shiftY, mobile() ? 0.16 : lerp(SHIFTY[i], SHIFTY[i + 1], e), 0.15);
+  shiftY = lerp(shiftY, mobile() ? lerp(i === 0 ? -0.04 : 0.13, 0.13, e) : lerp(SHIFTY[i], SHIFTY[i + 1], e), snap ? 1 : 0.15);
   camera.setViewOffset(innerWidth, innerHeight, shift * innerWidth, shiftY * innerHeight, innerWidth, innerHeight);
 
   // HUD
@@ -1196,6 +1196,19 @@ document.getElementById("homeBtn").addEventListener("click", (e) => {
   e.preventDefault();
   document.querySelectorAll("dialog[open]").forEach((d) => d.close());
   scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+});
+
+/* ---------- phones: collapse card details so the scene stays visible ---------- */
+document.querySelectorAll("main .card:not(.hero)").forEach((card) => {
+  const list = card.querySelector("ul");
+  if (!list) return;
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "more mono"; btn.textContent = "Show details ▾";
+  btn.addEventListener("click", () => {
+    const open = card.classList.toggle("open");
+    btn.textContent = open ? "Hide details ▴" : "Show details ▾";
+  });
+  list.before(btn);
 });
 
 /* ---------- reveal cards ---------- */
