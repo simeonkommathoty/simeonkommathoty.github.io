@@ -847,6 +847,13 @@ const P = new THREE.Vector3(), T = new THREE.Vector3(), prevP = new THREE.Vector
 const tmp = new THREE.Color();
 let nudgeAt = -99, camInit = false, speedS = 0, flash = 0, nextFlash = 3, shift = SHIFT[0], shiftY = 0, frameN = 0;
 const hudEl = document.querySelector(".hud"), clickHint = document.getElementById("clickHint");
+const nextCue = document.getElementById("nextCue"), nextLabel = document.getElementById("nextLabel");
+const NEXT = ["", "Next · WP2 · VR flight training", "Next · WP3 · Wetland research", "Next · Projects · AI for BGSU Athletics", "Next · P2 · Energy prediction", "Next · Landing · Contact"];
+nextCue.addEventListener("click", (e) => {
+  e.preventDefault();
+  const n = sections[(+nextCue.dataset.w || 0) + 1];
+  if (n) scrollTo({ top: n.offsetTop + n.offsetHeight / 2 - innerHeight / 2, behavior: reduced ? "auto" : "smooth" });
+});
 const hud = { mode: document.getElementById("hMode"), alt: document.getElementById("hAlt"), spd: document.getElementById("hSpd"), hdg: document.getElementById("hHdg"), bat: document.getElementById("hBat"), wpt: document.getElementById("hWpt") };
 const routeFill = document.getElementById("routeFill"), routeDots = [...document.querySelectorAll(".route-dots span")];
 
@@ -975,6 +982,14 @@ function frame() {
     hud.mode.textContent = w >= 4 ? (w === 6 ? "RTB" : "PROJECTS") : "WORK";
     hudEl.classList.toggle("proj", w >= 4);
     clickHint.classList.toggle("show", proj && Math.abs(s - w) < 0.25 && !anyDialogOpen());
+    // smaller "scroll down" cue at every stop after the first screen
+    const showCue = w >= 1 && w <= 5 && Math.abs(s - w) < 0.3 && document.body.classList.contains("flying") && !anyDialogOpen();
+    nextCue.classList.toggle("show", showCue);
+    if (showCue && nextCue.dataset.w !== String(w)) {
+      nextCue.dataset.w = w;
+      nextLabel.textContent = NEXT[w];
+      nextCue.href = "#" + sections[w + 1].id;
+    }
     routeFill.style.width = (u * 100).toFixed(1) + "%";
     routeDots.forEach((d, k) => d.classList.toggle("on", k <= w));
   }
