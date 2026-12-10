@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simeon Kommathoty — Application & Integration Support Engineer</title>
+<meta name="description" content="Simeon Kommathoty — Application & Integration Support Engineer. Work history." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<nav class="rail" aria-label="Sections">
+  <a href="#hello" data-i="0"><span>Hello</span></a>
+  <a href="#bgsu" data-i="1"><span>BGSU</span></a>
+  <a href="#tcs" data-i="2"><span>TCS</span></a>
+  <a href="#contact" data-i="3"><span>Contact</span></a>
+</nav>
+
+<header class="topbar">
+  <span class="mono">SK</span>
+  <span class="mono status"><i></i>uptime <b id="uptime">00:00:00</b></span>
+</header>
+
+<main>
+  <section id="hello" class="panel left">
+    <p class="mono kicker">// hello, world</p>
+    <h1>Simeon<br />Kommathoty</h1>
+    <p class="lead">Application &amp; Integration Support Engineer keeping systems up, users unblocked and fixes written down.</p>
+    <p class="mono meta">Bowling Green, Ohio · MS Data Science, BGSU</p>
+    <p class="mono hint">scroll ↓ &nbsp;·&nbsp; move your cursor through the cloud</p>
+  </section>
+
+  <section id="bgsu" class="panel right">
+    <p class="mono kicker">01 / Jan 2025 — Present</p>
+    <h2>Bowling Green State University</h2>
+    <p class="role">Application Support Engineer</p>
+    <ul>
+      <li>Hands-on support for Windows and Linux desktops, laptops, printers and peripherals, both remote and on-site.</li>
+      <li>Tier 2/3 escalations for data integration applications with Service Desk, Network and Infrastructure teams.</li>
+      <li>Patching, security updates and release checks for data pipeline applications.</li>
+      <li>Replaced manual workflows with PowerShell and Python automation.</li>
+      <li>Runbooks, configuration guides and deployment procedures in Confluence.</li>
+    </ul>
+    <div class="tags mono"><span>PowerShell</span><span>Python</span><span>Linux</span><span>Confluence</span><span>LAN/WAN</span></div>
+  </section>
+
+  <section id="tcs" class="panel left">
+    <p class="mono kicker">02 / Jan 2024 — Nov 2024</p>
+    <h2>Tata Consultancy Services</h2>
+    <p class="role">Application Support</p>
+    <div class="stat"><b data-count="30">0</b><span>% less operational effort after automating routine work with PowerShell &amp; Python</span></div>
+    <ul>
+      <li>Server provisioning, patch management and command-line operations for healthcare applications.</li>
+      <li>Ran high-availability hosting on VMware for critical services.</li>
+      <li>Monitored performance with Azure Monitor and Log Analytics.</li>
+      <li>Tier 2/3 incident triage and problem management.</li>
+    </ul>
+    <div class="tags mono"><span>VMware</span><span>Azure Monitor</span><span>Healthcare</span><span>ITIL</span></div>
+  </section>
+
+  <section id="contact" class="panel center">
+    <p class="mono kicker">03 / next</p>
+    <h2>Let's talk.</h2>
+    <p class="lead">Open to application support, integration and systems roles.</p>
+    <div class="links">
+      <a class="btn" href="https://www.linkedin.com/in/simeonkommathoty" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer class="mono foot">© <span id="yr"></span> Simeon Kommathoty · built with three.js</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
