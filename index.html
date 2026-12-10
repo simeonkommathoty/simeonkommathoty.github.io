@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Simeon Kommathoty — Flight Log</title>
-<meta name="description" content="Simeon Kommathoty — research assistant at Bowling Green State University. Drone simulation, VR flight training and wetland field research." />
+<meta name="description" content="Simeon Kommathoty — research assistant and M.S. Data Science student at Bowling Green State University. Drone simulation, VR flight training, wetland field research, applied AI and data science projects." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -29,10 +29,16 @@
 
 <header class="topbar mono">
   <span class="logo">SK<em>/flight-log</em></span>
+  <nav class="jump">
+    <a href="#ramp">Work</a>
+    <a href="#athletics">Projects</a>
+    <a href="#landing">Contact</a>
+  </nav>
   <div class="route" aria-hidden="true">
+    <div class="legs"><span class="leg work">WORK</span><span class="leg proj">PROJECTS</span></div>
     <div class="route-line"><i id="routeFill"></i></div>
     <div class="route-dots">
-      <span data-i="0">T/O</span><span data-i="1">WP1</span><span data-i="2">WP2</span><span data-i="3">WP3</span><span data-i="4">LDG</span>
+      <span>T/O</span><span>WP1</span><span>WP2</span><span>WP3</span><span class="p">P1</span><span class="p">P2</span><span>LDG</span>
     </div>
   </div>
 </header>
@@ -42,23 +48,27 @@
   <div><span>SPD</span><b id="hSpd">0</b><small>mph</small></div>
   <div><span>HDG</span><b id="hHdg">090</b><small>°</small></div>
   <div><span>BAT</span><b id="hBat">100</b><small>%</small></div>
+  <div class="mode"><span>MODE</span><b id="hMode">WORK</b></div>
   <div class="wpt"><span>WPT</span><b id="hWpt">TAKEOFF · BGSU</b></div>
 </aside>
+
+<p id="clickHint" class="mono click-hint" aria-hidden="true">click a hologram to open the case study</p>
 
 <main>
   <section id="takeoff" class="panel left">
     <div class="card hero">
       <p class="mono kicker">// flight log · Bowling Green, OH</p>
       <h1>Simeon<br />Kommathoty</h1>
-      <p class="lead">Research assistant at Bowling Green State University. I build drone simulators, VR flight training and wetland data pipelines.</p>
+      <p class="lead">I build drone simulators, VR flight training, wetland data pipelines and applied AI tools at Bowling Green State University.</p>
       <p class="mono meta">M.S. Data Science · BGSU · Dec 2026</p>
-      <p class="mono hint">scroll to take off ↓</p>
+      <p class="mono hint">scroll to take off ↓ &nbsp;·&nbsp; leg 1: work &nbsp;·&nbsp; leg 2: projects</p>
     </div>
   </section>
 
+  <!-- ===================== LEG 1 · WORK ===================== -->
   <section id="ramp" class="panel right">
     <div class="card">
-      <p class="mono kicker"><b>WP1</b> · Aug 2026 — Present</p>
+      <p class="mono kicker"><b>WP1</b> · Work · Aug 2026 — Present</p>
       <h2>Graduate Research Assistant II</h2>
       <p class="org">Project RAMP · Department of Aviation, BGSU</p>
       <ul>
@@ -72,7 +82,7 @@
 
   <section id="vista" class="panel left">
     <div class="card">
-      <p class="mono kicker"><b>WP2</b> · Apr 2026 — Aug 2026</p>
+      <p class="mono kicker"><b>WP2</b> · Work · Apr 2026 — Aug 2026</p>
       <h2>Student Research Assistant</h2>
       <p class="org">Project VISTA · Aviation Research Lab, BGSU</p>
       <ul>
@@ -86,7 +96,7 @@
 
   <section id="h2ohio" class="panel right">
     <div class="card">
-      <p class="mono kicker"><b>WP3</b> · Sep 2025 — Present</p>
+      <p class="mono kicker"><b>WP3</b> · Work · Sep 2025 — Present</p>
       <h2>Environmental Field Research Assistant</h2>
       <p class="org">H2Ohio Wetland Monitoring Program · BGSU</p>
       <ul>
@@ -95,6 +105,42 @@
         <li>Build <b>reproducible reporting workflows</b> for researchers.</li>
       </ul>
       <div class="tags mono"><span>Python</span><span>R</span><span>Statistics</span><span>Fieldwork</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== LEG 2 · PROJECTS ===================== -->
+  <section id="athletics" class="panel left">
+    <div class="card project">
+      <p class="mono kicker"><b>P1</b> · Project · Fall 2026</p>
+      <h2>Applied AI Tools for BGSU Athletics</h2>
+      <p class="org">Dashboards · CI/CD · two FERPA-compliant LLM assistants</p>
+      <ul>
+        <li>Refactored two single-file <b>Hockey and Volleyball dashboards</b> into modular Vite/JavaScript apps with <b>23 features</b>, Supabase sign-in and a synthetic-data Demo Mode. No athlete data left in the code.</li>
+        <li>A <b>GitHub Actions pipeline</b> unit-tests and browser-tests all 23 features before every deploy to GitHub Pages.</li>
+        <li><b>Derek Bot</b> drafts the Athletic Director's donor letter in his voice from live, fact-checked news. <b>NicholsBot</b> turns coach–player meetings into structured notes and tracks commitments.</li>
+      </ul>
+      <div class="tags mono"><span>Vite</span><span>Supabase</span><span>GitHub Actions</span><span>LLMs</span><span>BeautifulSoup</span></div>
+      <div class="actions">
+        <a class="btn" href="https://bgsusc.github.io/bgsu-athletics" target="_blank" rel="noopener">Live demo ↗</a>
+        <button class="btn ghost" data-case="case-athletics">Case study</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="energy" class="panel right">
+    <div class="card project">
+      <p class="mono kicker"><b>P2</b> · Project · 2026</p>
+      <h2>Appliances Energy Prediction</h2>
+      <p class="org">~20,000 smart-home sensor readings · 10-minute intervals</p>
+      <ul>
+        <li>Team analysis of daily energy-use patterns, <b>logistic prediction</b> of high-use periods and room temperature response.</li>
+        <li>Led the room-level analysis: baseline and <b>lagged (10/30/60-min) multiple regression</b> for 8 rooms, selected by adjusted R² and diagnostics.</li>
+        <li>The 60-minute lag was significant in <b>7 of 8 rooms</b>, but the simpler baseline model still won in <b>6</b>.</li>
+      </ul>
+      <div class="tags mono"><span>R</span><span>Regression</span><span>Durbin–Watson</span><span>Model selection</span></div>
+      <div class="actions">
+        <button class="btn" data-case="case-energy">Case study</button>
+      </div>
     </div>
   </section>
 
@@ -111,6 +157,68 @@
 </main>
 
 <footer class="mono foot">© <span id="yr"></span> Simeon Kommathoty · world generated in code with three.js</footer>
+
+<!-- ===================== CASE STUDIES ===================== -->
+<dialog id="case-athletics" class="case">
+  <button class="close mono" aria-label="Close">esc ✕</button>
+  <p class="mono kicker"><b>P1</b> · Case study · Fall 2026</p>
+  <h2>Applied AI Tools for BGSU Athletics</h2>
+  <div class="case-grid">
+    <div>
+      <h3 class="mono">The starting point</h3>
+      <p>Two performance dashboards, Hockey and Volleyball, each one large HTML file with athlete data embedded in the code.</p>
+      <h3 class="mono">What I built</h3>
+      <ul>
+        <li>Refactored both into <b>independent, modular Vite/JavaScript apps</b> with <b>23 features</b>, Supabase sign-in and a synthetic-data <b>Demo Mode</b>.</li>
+        <li>Removed <b>all embedded athlete data</b> from the codebase.</li>
+        <li>A <b>GitHub Actions CI/CD pipeline</b> runs unit tests and browser-tests all 23 features before every deploy to GitHub Pages.</li>
+        <li>Verified scoring, charts and imports against the original prototypes, and fixed defects inherited from them.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="mono">Two FERPA-compliant LLM assistants</h3>
+      <ul>
+        <li><b>Derek Bot</b> drafts the Athletic Director's donor letter in his voice from live, fact-checked news. It uses a Python/BeautifulSoup scraper of the 2023–2026 letter archive.</li>
+        <li><b>NicholsBot</b> turns recorded coach–player meetings into structured notes and tracks commitments. It recalled them accurately in 25-meeting synthetic evaluations.</li>
+        <li>Chose models by comparing <b>Perplexity, Claude and ChatGPT</b>.</li>
+      </ul>
+      <h3 class="mono">Stack</h3>
+      <div class="tags mono"><span>Vite</span><span>JavaScript</span><span>Supabase</span><span>GitHub Actions</span><span>Python</span><span>BeautifulSoup</span><span>LLMs</span></div>
+    </div>
+  </div>
+  <div class="actions"><a class="btn" href="https://bgsusc.github.io/bgsu-athletics" target="_blank" rel="noopener">Open the live demo ↗</a></div>
+</dialog>
+
+<dialog id="case-energy" class="case">
+  <button class="close mono" aria-label="Close">esc ✕</button>
+  <p class="mono kicker"><b>P2</b> · Case study · 2026</p>
+  <h2>Appliances Energy Prediction</h2>
+  <div class="stats">
+    <div><b>~20k</b><span>sensor readings, 10-minute intervals</span></div>
+    <div><b>7/8</b><span>rooms where the 60-minute lag was significant</span></div>
+    <div><b>6/8</b><span>rooms where the simpler baseline model still won</span></div>
+  </div>
+  <div class="case-grid">
+    <div>
+      <h3 class="mono">The team question</h3>
+      <p>Using about 20,000 smart-home sensor readings: what do daily energy-use patterns look like, can high-use periods be predicted (logistic model), and how does room temperature respond?</p>
+      <h3 class="mono">My part: room-level analysis</h3>
+      <ul>
+        <li>Built <b>baseline</b> and <b>lagged (10/30/60-minute)</b> multiple regression models for each of 8 indoor rooms.</li>
+        <li>Selected a model per room by <b>adjusted R²</b> and diagnostics.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="mono">Checking the models</h3>
+      <ul>
+        <li>Tested <b>normality</b>, <b>Durbin–Watson autocorrelation</b> and <b>multicollinearity</b>.</li>
+        <li>The 60-minute lag was significant in 7 of 8 rooms, but the simpler baseline model won in 6. A statistically significant term did not mean a better model.</li>
+      </ul>
+      <h3 class="mono">Stack</h3>
+      <div class="tags mono"><span>Multiple regression</span><span>Logistic regression</span><span>Adjusted R²</span><span>Durbin–Watson</span><span>Multicollinearity</span></div>
+    </div>
+  </div>
+</dialog>
 
 <script type="module" src="main.js"></script>
 </body>

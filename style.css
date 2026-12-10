@@ -110,3 +110,71 @@ ul { list-style: none; margin-top: 20px; display: grid; gap: 12px; }
   .card { transition: none; opacity: 1; transform: none; }
   .hint { animation: none; }
 }
+
+/* ---------- v3: projects leg ---------- */
+.jump { display: flex; gap: 18px; pointer-events: auto; }
+.jump a { color: var(--dim); text-decoration: none; letter-spacing: .08em; text-shadow: 0 1px 6px rgba(0,0,0,.6); transition: color .2s; }
+.jump a:hover { color: #fff; }
+.legs { display: grid; grid-template-columns: 4fr 3fr; font-size: 9px; letter-spacing: .2em; margin-bottom: 6px; }
+.leg.work { color: var(--accent); }
+.leg.proj { color: var(--cyan); border-left: 1px solid rgba(255,255,255,.25); padding-left: 8px; }
+.route-dots span.p { color: rgba(111,227,255,.6); }
+.route-dots span.p.on { color: var(--cyan); }
+.hud .mode b { font-size: 13px; padding-top: 6px; min-width: 0; color: var(--accent); }
+.hud.proj .mode b, .hud.proj .wpt b { color: var(--cyan); }
+
+.card.project { border-color: rgba(111,227,255,.28); box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(111,227,255,.06) inset, 0 0 60px rgba(111,227,255,.08); }
+.card.project .kicker b { color: var(--cyan); }
+.card.project li::before { background: var(--cyan); }
+.card.project .org { color: #ffd29a; }
+.actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+.panel.center .actions { justify-content: center; }
+button.btn { border: none; cursor: pointer; font: inherit; font-weight: 700; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid rgba(255,255,255,.35); }
+.btn.ghost:hover { background: rgba(255,255,255,.08); box-shadow: none; }
+.card.project .btn:not(.ghost) { background: var(--cyan); }
+.card.project .btn:not(.ghost):hover { box-shadow: 0 10px 30px rgba(111,227,255,.4); }
+
+.click-hint {
+  position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 10px); z-index: 9;
+  font-size: 11px; letter-spacing: .12em; color: var(--cyan); opacity: 0; pointer-events: none;
+  transition: opacity .4s, transform .4s; text-shadow: 0 0 12px rgba(111,227,255,.6);
+}
+.click-hint.show { opacity: 1; transform: translate(-50%, 0); }
+body.hovering, body.hovering * { cursor: pointer; }
+
+/* case-study dialogs */
+dialog.case {
+  margin: auto; width: min(980px, 92vw); max-height: 86vh; overflow: auto;
+  background: rgba(9, 13, 22, .92); color: var(--fg); border: 1px solid rgba(111,227,255,.3);
+  border-radius: 22px; padding: 44px 48px; backdrop-filter: blur(16px);
+  box-shadow: 0 40px 120px rgba(0,0,0,.6), 0 0 80px rgba(111,227,255,.12);
+}
+dialog.case[open] { animation: caseIn .45s cubic-bezier(.2,.8,.2,1); }
+dialog.case::backdrop { background: rgba(3, 6, 14, .55); backdrop-filter: blur(4px); }
+@keyframes caseIn { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+dialog.case .close {
+  position: absolute; top: 20px; right: 22px; background: none; border: 1px solid rgba(255,255,255,.2);
+  color: var(--dim); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 11px;
+}
+dialog.case .close:hover { color: #fff; border-color: #fff; }
+dialog.case .kicker b { color: var(--cyan); }
+dialog.case h2 { font-size: clamp(28px, 3.6vw, 46px); max-width: 760px; }
+dialog.case h3 { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); margin: 26px 0 10px; font-weight: 500; }
+dialog.case p, dialog.case li { color: #d3d8e2; line-height: 1.55; font-size: 15px; }
+dialog.case li { position: relative; padding-left: 20px; }
+dialog.case li::before { content: ""; position: absolute; left: 2px; top: .66em; width: 8px; height: 2px; background: var(--cyan); }
+dialog.case li b { color: #fff; font-weight: 500; }
+.case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 44px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+.stats div { border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 18px; background: rgba(255,255,255,.03); }
+.stats b { display: block; font-size: 40px; color: var(--cyan); letter-spacing: -.02em; }
+.stats span { color: var(--dim); font-size: 13px; }
+dialog.case .btn { background: var(--cyan); }
+
+@media (max-width: 820px) {
+  .jump { display: none; }
+  .hud .mode { display: none; }
+  dialog.case { padding: 34px 22px; }
+  .case-grid, .stats { grid-template-columns: 1fr; }
+}

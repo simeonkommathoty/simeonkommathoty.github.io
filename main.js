@@ -7,6 +7,7 @@ import * as THREE from "three";
 
 const canvas = document.getElementById("scene");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const snap = new URLSearchParams(location.search).has("snap"); // testing: jump straight to each waypoint
 const mobile = () => innerWidth < 820;
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -37,7 +38,7 @@ function vnoise(x, y) {
 function fbm(x, y) { let a = 0.5, f = 1, s = 0; for (let i = 0; i < 4; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s; }
 
 /* ---------- world layout ---------- */
-const RIVER_X = 90, VISTA_X = 180, WET_X = 270, PAD_END = 340;
+const RIVER_X = 90, VISTA_X = 180, WET_X = 270, STADIUM = { x: 395, z: -16 }, HOUSE = { x: 474, z: -3 }, PAD_END = 548;
 const riverCenter = (z) => RIVER_X + Math.sin(z * 0.05) * 6;
 
 function H(x, z) {
@@ -52,6 +53,10 @@ function H(x, z) {
   h = lerp(h, fbm(x * 0.09, z * 0.09) * 1.6 - 0.75, wet);
   const pd = Math.hypot(x - (WET_X + 4), z + 2);
   h -= 1.3 * Math.exp(-(pd * pd) / 50) * wet;
+  // stadium bowl + house lot
+  const sd = Math.hypot((x - STADIUM.x) / 36, (z - STADIUM.z) / 27);
+  h = lerp(h, 0.6, smooth(1.25, 0.95, sd));
+  h = lerp(h, 0.6, smooth(16, 9, Math.hypot(x - HOUSE.x, z - HOUSE.z)));
   // helipads
   for (const px of [0, PAD_END]) { const d = Math.hypot(x - px, z); h = lerp(h, 0.6, smooth(14, 6, d)); }
   return h;
@@ -81,8 +86,8 @@ scene.add(sun, sun.target);
 
 /* ---------- terrain ---------- */
 {
-  const W = 560, D = 260, geo = new THREE.PlaneGeometry(W, D, 280, 130).rotateX(-Math.PI / 2).toNonIndexed();
-  geo.translate(170, 0, 0);
+  const W = 760, D = 260, geo = new THREE.PlaneGeometry(W, D, 360, 124).rotateX(-Math.PI / 2).toNonIndexed();
+  geo.translate(250, 0, 0);
   const p = geo.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) p.setY(i, H(p.getX(i), p.getZ(i)));
   const c = new THREE.Color();
@@ -108,7 +113,7 @@ scene.add(sun, sun.target);
 }
 
 /* ---------- water ---------- */
-const waterGeo = new THREE.PlaneGeometry(560, 260, 140, 65).rotateX(-Math.PI / 2).translate(170, -0.15, 0);
+const waterGeo = new THREE.PlaneGeometry(760, 260, 190, 65).rotateX(-Math.PI / 2).translate(250, -0.15, 0);
 const waterBase = waterGeo.attributes.position.array.slice();
 const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({
   color: 0x3d86b8, flatShading: true, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.88,
@@ -118,20 +123,21 @@ scene.add(water);
 
 /* ---------- trees ---------- */
 {
-  const N = mobile() ? 450 : 900;
+  const N = mobile() ? 600 : 1200;
   const crown = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 2.6, 6).translate(0, 2.4, 0), flat(0xffffff), N);
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.15, 0.22, 1.2, 5).translate(0, 0.6, 0), flat(0x6b4b32), N);
   crown.castShadow = trunk.castShadow = true;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
   let n = 0, tries = 0;
   while (n < N && tries++ < 40000) {
-    const x = rand(-80, 420), z = rand(-120, 120), h = H(x, z);
+    const x = rand(-80, 620), z = rand(-120, 120), h = H(x, z);
     if (h < 0.7 || h > 11) continue;
     if (Math.abs(x - RIVER_X) < 30 && Math.abs(z) < 7) continue;
     if (Math.abs(x - WET_X) < 40 && Math.abs(z) < 45) continue;
     if (Math.hypot(x, z) < 14 || Math.hypot(x - PAD_END, z) < 14) continue;
     if (Math.abs(z) < 10) continue; // keep the flight corridor open
-    if (z > -10 && z < 34 && [0, RIVER_X, VISTA_X, WET_X, PAD_END].some((sx) => Math.abs(x - sx) < 34)) continue; // camera sight lines
+    if (z > -10 && z < 36 && [0, RIVER_X, VISTA_X, WET_X, STADIUM.x, HOUSE.x, PAD_END].some((sx) => Math.abs(x - sx) < 36)) continue; // camera sight lines
+    if (Math.hypot((x - STADIUM.x) / 40, (z - STADIUM.z) / 31) < 1) continue;
     const k = rand(0.7, 1.5);
     q.setFromAxisAngle(v.set(0, 1, 0), rand(0, 6.28));
     m.compose(v.set(x, h - 0.1, z), q, s.set(k, k * rand(0.8, 1.3), k));
@@ -272,7 +278,7 @@ function cloud(x, y, z, scale, color) {
   scene.add(g); clouds.push(g);
   return g;
 }
-for (let i = 0; i < 34; i++) cloud(rand(-60, 420), rand(30, 48), rand(-110, 110) * (Math.random() < 0.5 ? 1 : 0.6), rand(1, 2.2), 0xffffff);
+for (let i = 0; i < 34; i++) cloud(rand(-60, 620), rand(30, 48), rand(-110, 110) * (Math.random() < 0.5 ? 1 : 0.6), rand(1, 2.2), 0xffffff);
 const storm = [];
 for (let i = 0; i < 10; i++) {
   const side = i % 2 ? 1 : -1;
@@ -282,7 +288,8 @@ for (let i = 0; i < 10; i++) {
 /* ---------- flight path ---------- */
 const path = new THREE.CatmullRomCurve3([
   [0, 1.45, 0], [6, 5, -2], [28, 10, 4], [58, 9, 12], [90, 6.2, 11], [118, 10, 9],
-  [148, 17, 0], [180, 20, 0], [210, 17, 2], [240, 9, 7], [268, 3.4, 7], [296, 6, 3], [322, 5, 0], [340, 1.45, 0],
+  [148, 17, 0], [180, 20, 0], [210, 17, 2], [240, 9, 7], [268, 3.4, 7], [296, 6, 3], [324, 10, 2], [356, 14, 8],
+  [392, 15, 14], [428, 11, 15], [466, 6.5, 13], [500, 6, 8], [530, 4, 2], [PAD_END, 1.45, 0],
 ].map((a) => new THREE.Vector3(...a)), false, "centripetal", 0.5);
 const PATH_LEN = path.getLength();
 function nearestU(target) {
@@ -290,7 +297,7 @@ function nearestU(target) {
   for (let i = 0; i <= 2000; i++) { path.getPointAt(i / 2000, p); const d = p.distanceToSquared(target); if (d < bd) { bd = d; best = i / 2000; } }
   return best;
 }
-const STOPS = [0, nearestU(new THREE.Vector3(90, 6.2, 11)), nearestU(new THREE.Vector3(180, 20, 0)), nearestU(new THREE.Vector3(268, 3.4, 7)), 1];
+const STOPS = [0, ...[[90, 6.2, 11], [180, 20, 0], [268, 3.4, 7], [392, 15, 14], [466, 6.5, 13]].map((a) => nearestU(new THREE.Vector3(...a))), 1];
 
 // dotted flight path line
 {
@@ -356,6 +363,405 @@ const buoy = new THREE.Group();
   }
 }
 
+/* =========================================================
+   LEG 2 · PROJECTS (night)
+   ========================================================= */
+const FONT = '"JetBrains Mono", ui-monospace, monospace';
+const holos = []; // { mesh, ctx, tex, w, h, draw, near, case }
+const clickables = []; // meshes that open a case study
+
+function holo({ w, h, px = 512, draw, near, caseId, glow = 0x6fe3ff }) {
+  const cv = document.createElement("canvas");
+  cv.width = px; cv.height = Math.round((px * h) / w);
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false })
+  );
+  // projector beam under the panel
+  const beamM = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.02, 0.6, 1, 10, 1, true).translate(0, 0.5, 0),
+    new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+  );
+  mesh.userData.beam = beamM;
+  const H_ = { mesh, ctx, tex, W: cv.width, Hh: cv.height, draw, near, caseId };
+  holos.push(H_);
+  if (caseId) { mesh.userData.caseId = caseId; clickables.push(mesh); }
+  scene.add(mesh, beamM);
+  return H_;
+}
+function placeHolo(H_, x, y, z, ry = 0, groundY = 0.6) {
+  H_.mesh.position.set(x, y, z);
+  H_.mesh.rotation.y = ry;
+  const b = H_.mesh.userData.beam, bottom = y - H_.mesh.geometry.parameters.height / 2;
+  b.position.set(x, groundY, z);
+  b.scale.set(1, Math.max(0.1, bottom - groundY), 1);
+  b.rotation.y = ry;
+}
+
+// shared canvas drawing helpers
+function panelBg(c, W, H, col = "111,227,255") {
+  c.clearRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `rgba(${col},0.20)`); g.addColorStop(1, `rgba(${col},0.07)`);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = `rgba(${col},0.05)`;
+  for (let y = 0; y < H; y += 4) c.fillRect(0, y, W, 1); // scanlines
+  c.strokeStyle = `rgba(${col},0.9)`; c.lineWidth = 3;
+  const k = 26;
+  for (const [x, y, dx, dy] of [[3, 3, 1, 1], [W - 3, 3, -1, 1], [3, H - 3, 1, -1], [W - 3, H - 3, -1, -1]]) {
+    c.beginPath(); c.moveTo(x + dx * k, y); c.lineTo(x, y); c.lineTo(x, y + dy * k); c.stroke();
+  }
+  c.strokeStyle = `rgba(${col},0.25)`; c.lineWidth = 1; c.strokeRect(1.5, 1.5, W - 3, H - 3);
+}
+function txt(c, s, x, y, size, color = "#e9fbff", weight = 500, align = "left") {
+  c.font = `${weight} ${size}px ${FONT}`; c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y);
+}
+function line(c, pts, color, w = 3, dash = []) {
+  c.save(); c.setLineDash(dash); c.strokeStyle = color; c.lineWidth = w; c.lineJoin = "round";
+  c.beginPath(); pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.restore();
+}
+
+/* ---------- P1: BGSU Athletics stadium ---------- */
+const floodCones = [], floodHeads = [];
+const fieldLight = new THREE.PointLight(0xfff1d6, 0, 70, 1.4);
+{
+  const S = STADIUM, g = new THREE.Group();
+  g.position.set(S.x, 0.6, S.z);
+  const field = new THREE.Mesh(new THREE.BoxGeometry(46, 0.3, 28), flat(0x2f6b3a));
+  field.receiveShadow = true; g.add(field);
+  // ice rink (left half)
+  const rink = new THREE.Shape(); const rw = 9.5, rh = 4.6, rr = 2.2;
+  rink.moveTo(-rw + rr, -rh); rink.lineTo(rw - rr, -rh); rink.quadraticCurveTo(rw, -rh, rw, -rh + rr); rink.lineTo(rw, rh - rr);
+  rink.quadraticCurveTo(rw, rh, rw - rr, rh); rink.lineTo(-rw + rr, rh); rink.quadraticCurveTo(-rw, rh, -rw, rh - rr);
+  rink.lineTo(-rw, -rh + rr); rink.quadraticCurveTo(-rw, -rh, -rw + rr, -rh);
+  const ice = new THREE.Mesh(new THREE.ShapeGeometry(rink, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe8f4ff, roughness: 0.15, metalness: 0.1 }));
+  ice.position.set(-11, 0.17, 0); ice.receiveShadow = true; g.add(ice);
+  const boards = new THREE.Line(new THREE.BufferGeometry().setFromPoints(rink.getPoints(12).map((p) => new THREE.Vector3(p.x, 0, -p.y))), new THREE.LineBasicMaterial({ color: 0xffffff }));
+  boards.position.set(-11, 0.45, 0); g.add(boards);
+  const mark = (w, d, col, x) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), new THREE.MeshBasicMaterial({ color: col })); m.position.set(x, 0.19, 0); g.add(m); };
+  mark(0.25, 9.2, 0xd62e2e, -11); mark(0.25, 9.2, 0x2e5fd6, -14.5); mark(0.25, 9.2, 0x2e5fd6, -7.5);
+  const circ = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.35, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2e5fd6 }));
+  circ.position.set(-11, 0.19, 0); g.add(circ);
+  // volleyball court (right half)
+  const court = new THREE.Mesh(new THREE.BoxGeometry(16, 0.06, 8.5), flat(0xd98a4a));
+  court.position.set(11, 0.18, 0); g.add(court);
+  const lineM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  for (const [w, d, x, z] of [[16, 0.12, 11, 4.25], [16, 0.12, 11, -4.25], [0.12, 8.5, 3, 0], [0.12, 8.5, 19, 0], [0.12, 8.5, 8.3, 0], [0.12, 8.5, 13.7, 0]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), lineM); m.position.set(x, 0.22, z); g.add(m);
+  }
+  const net = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.0, 9.4), new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.6 }));
+  net.position.set(11, 2.2, 0); g.add(net);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 9.4), lineM); band.position.set(11, 2.72, 0); g.add(band);
+  for (const z of [-4.9, 4.9]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.8, 6), flat(0xcccccc)); post.position.set(11, 1.5, z); g.add(post); }
+  // stands: three sides of a stepped bowl in BGSU orange + brown (open toward the camera)
+  const seatA = flat(0xfe5000), seatB = flat(0x4f2c1d), conc = flat(0x6e6a66);
+  for (let tier = 0; tier < 5; tier++) {
+    const ra = 25.5 + tier * 1.9, rb = 16.5 + tier * 1.9, hgt = 0.9 + tier * 1.05;
+    const segs = 56;
+    for (let k = 0; k < segs; k++) {
+      const a0 = (k / segs) * Math.PI * 2, a1 = ((k + 1) / segs) * Math.PI * 2, am = (a0 + a1) / 2;
+      if (Math.sin(am) > 0.45) continue; // open front
+      const p0 = new THREE.Vector3(Math.cos(a0) * ra, 0, Math.sin(a0) * rb), p1 = new THREE.Vector3(Math.cos(a1) * ra, 0, Math.sin(a1) * rb);
+      const len = p0.distanceTo(p1) + 0.05;
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(len, hgt, 1.9), tier === 4 ? conc : (k + tier) % 7 === 0 ? seatB : tier % 2 ? seatB : seatA);
+      blk.position.copy(p0).add(p1).multiplyScalar(0.5); blk.position.y = hgt / 2;
+      blk.rotation.y = -Math.atan2(p1.z - p0.z, p1.x - p0.x);
+      blk.castShadow = blk.receiveShadow = true;
+      g.add(blk);
+    }
+  }
+  // floodlight towers
+  for (const [x, z] of [[-27, -19], [27, -19], [-29, 6], [29, 6]]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 17, 6), flat(0x55585e));
+    pole.position.set(x, 8.5, z); g.add(pole);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 0.4), new THREE.MeshBasicMaterial({ color: 0x333333 }));
+    head.position.set(x, 17.3, z);
+    head.rotation.set(0, Math.atan2(-x, -z), 0); head.rotateX(-0.6);
+    g.add(head); floodHeads.push(head);
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(9, 18, 20, 1, true).translate(0, -9, 0),
+      new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })
+    );
+    cone.position.set(x, 17.3, z);
+    const aim = new THREE.Vector3(x * 0.3, 0, z * 0.3).sub(cone.position).normalize(); // toward the field
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), aim);
+    g.add(cone); floodCones.push(cone);
+  }
+  fieldLight.position.set(0, 16, -2); g.add(fieldLight);
+  scene.add(g);
+}
+
+// hologram: hockey dashboard
+const synth = (k, t, a = 1) => 0.5 + 0.32 * Math.sin(k * 1.7 + t * 0.9 * a) + 0.12 * Math.sin(k * 4.3 + t * 1.9 * a);
+function dashboard(title, color, labels) {
+  return (c, W, H, t) => {
+    panelBg(c, W, H);
+    txt(c, title, 28, 52, 30, "#ffffff", 700);
+    txt(c, "DEMO MODE · SYNTHETIC DATA", W - 28, 52, 16, "rgba(233,251,255,.6)", 500, "right");
+    labels.forEach((L, k) => {
+      const x = 28 + k * ((W - 56) / 3);
+      c.fillStyle = "rgba(255,255,255,.06)"; c.fillRect(x, 78, (W - 56) / 3 - 14, 78);
+      txt(c, L, x + 14, 104, 15, "rgba(233,251,255,.65)");
+      txt(c, (synth(k + 2, t * 0.3) * (k === 1 ? 100 : 40)).toFixed(k === 1 ? 1 : 0) + (k === 1 ? "%" : ""), x + 14, 144, 32, color, 700);
+    });
+    // bars
+    const bx = 28, by = H - 34, bw = W * 0.5, bh = H - 230;
+    for (let k = 0; k < 12; k++) {
+      const v = synth(k, t);
+      c.fillStyle = k % 3 === 0 ? color : "rgba(233,251,255,.55)";
+      c.fillRect(bx + k * (bw / 12), by - v * bh, bw / 12 - 7, v * bh);
+    }
+    txt(c, "GAME-BY-GAME", bx, by + 24, 13, "rgba(233,251,255,.5)");
+    // line
+    const lx = W * 0.58, lw = W * 0.42 - 28;
+    const pts = []; for (let k = 0; k <= 20; k++) pts.push([lx + (k / 20) * lw, by - synth(k * 0.6, t, 0.6) * bh]);
+    line(c, pts, color, 4);
+    line(c, pts.map(([x, y]) => [x, y + 26]), "rgba(233,251,255,.4)", 2, [6, 6]);
+    txt(c, "TREND · ROLLING AVG", lx, by + 24, 13, "rgba(233,251,255,.5)");
+  };
+}
+const p1Near = () => 1 - clamp(Math.abs(cur - 4) * 1.4, 0, 1);
+const p2Near = () => 1 - clamp(Math.abs(cur - 5) * 1.4, 0, 1);
+const hockey = holo({ w: 11, h: 6.2, px: 720, near: p1Near, caseId: "case-athletics", draw: dashboard("HOCKEY", "#6fe3ff", ["SHOTS", "FACEOFF %", "+/-"]) });
+const volley = holo({ w: 11, h: 6.2, px: 720, near: p1Near, caseId: "case-athletics", draw: dashboard("VOLLEYBALL", "#ffb347", ["KILLS", "HITTING %", "DIGS"]) });
+placeHolo(hockey, STADIUM.x - 9, 12.5, STADIUM.z + 2, 0.18);
+placeHolo(volley, STADIUM.x + 9, 12.5, STADIUM.z + 2, -0.18);
+
+// hologram: CI/CD jumbotron
+const ci = holo({
+  w: 16, h: 6.4, px: 900, near: p1Near, caseId: "case-athletics", glow: 0x5dff9d,
+  draw: (c, W, H, t) => {
+    panelBg(c, W, H, "93,255,157");
+    txt(c, "GITHUB ACTIONS  ›  DEPLOY TO GITHUB PAGES", 30, 52, 26, "#ffffff", 700);
+    const cyc = (t * 3.2) % 34, k = Math.min(23, Math.floor(cyc));
+    txt(c, "✓ unit tests", 30, 98, 20, "#5dff9d");
+    txt(c, `browser tests  ${String(k).padStart(2, "0")}/23 features`, 270, 98, 20, k === 23 ? "#5dff9d" : "#e9fbff");
+    const cols = 12, cw = (W - 60) / cols;
+    for (let n = 0; n < 23; n++) {
+      const x = 30 + (n % cols) * cw, y = 128 + Math.floor(n / cols) * 78;
+      const on = n < k;
+      c.fillStyle = on ? "rgba(93,255,157,.9)" : "rgba(255,255,255,.08)";
+      c.fillRect(x, y, cw - 10, 64);
+      txt(c, on ? "✓" : String(n + 1), x + (cw - 10) / 2, y + 42, 22, on ? "#06210f" : "rgba(233,251,255,.5)", 700, "center");
+    }
+    if (k === 23) {
+      const blink = Math.sin(t * 10) > -0.2;
+      txt(c, blink ? "ALL GREEN  ·  DEPLOYED" : "", W - 30, H - 30, 26, "#5dff9d", 700, "right");
+    } else txt(c, "running…", W - 30, H - 30, 22, "rgba(233,251,255,.6)", 500, "right");
+  },
+});
+placeHolo(ci, STADIUM.x, 17, STADIUM.z - 21, 0);
+
+// holograms: the two LLM assistants (typewriter)
+function botDraw(name, lines, col) {
+  return (c, W, H, t) => {
+    panelBg(c, W, H, col);
+    c.fillStyle = `rgb(${col})`; c.beginPath(); c.arc(40, 44, 11, 0, 7); c.fill();
+    txt(c, name, 62, 54, 28, "#ffffff", 700);
+    txt(c, "FERPA-compliant", W - 26, 54, 15, "rgba(233,251,255,.6)", 500, "right");
+    const total = lines.join("").length, speed = 22, pos = Math.floor((t * speed) % (total + speed * 2.5));
+    let used = 0;
+    lines.forEach((L, k) => {
+      const shown = L.slice(0, clamp(pos - used, 0, L.length));
+      used += L.length;
+      const caret = shown.length < L.length && shown.length > 0 && Math.sin(t * 12) > 0 ? "▌" : "";
+      txt(c, shown + caret, 30, 106 + k * 40, 20, k === lines.length - 1 && shown.length === L.length ? `rgb(${col})` : "#e9fbff");
+    });
+  };
+}
+const derek = holo({
+  w: 8.4, h: 4.2, px: 640, near: p1Near, caseId: "case-athletics",
+  draw: botDraw("DEREK BOT", ["> scrape letter archive 2023–26", "> pull live news · fact-check", "> draft in the AD's voice", "✓ donor letter ready for review"], "255,179,71"),
+});
+const nichols = holo({
+  w: 8.4, h: 4.2, px: 640, near: p1Near, caseId: "case-athletics",
+  draw: botDraw("NICHOLSBOT", ["> transcribe coach–player meeting", "> structure the notes", "> extract commitments", "✓ commitments tracked"], "111,227,255"),
+});
+placeHolo(derek, STADIUM.x - 24, 9, STADIUM.z + 12, 0.55);
+placeHolo(nichols, STADIUM.x + 24, 9, STADIUM.z + 12, -0.55);
+
+/* ---------- P2: smart house (Appliances Energy Prediction) ---------- */
+const roomGlow = [];
+const houseLight = new THREE.PointLight(0xffc98a, 0, 40, 1.5);
+const house = new THREE.Group();
+{
+  const W = 13, D = 7, FH = 2.9;
+  house.position.set(HOUSE.x, 0.6, HOUSE.z);
+  const wall = flat(0x8c95a6), trim = flat(0x2a2f38);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(W + 1, 0.5, D + 1), trim); base.position.y = 0.25; house.add(base);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(W, FH * 2, 0.25), wall); back.position.set(0, 0.5 + FH, -D / 2); house.add(back);
+  for (const x of [-W / 2, W / 2]) { const sw = new THREE.Mesh(new THREE.BoxGeometry(0.25, FH * 2, D), wall); sw.position.set(x, 0.5 + FH, 0); house.add(sw); }
+  for (const x of [-W / 4, 0, W / 4]) { const iw = new THREE.Mesh(new THREE.BoxGeometry(0.15, FH * 2, D), flat(0xb8bfcc)); iw.position.set(x, 0.5 + FH, 0); house.add(iw); }
+  const mid = new THREE.Mesh(new THREE.BoxGeometry(W, 0.2, D), trim); mid.position.set(0, 0.5 + FH, 0); house.add(mid);
+  // roof (triangular prism)
+  const tri = new THREE.Shape(); tri.moveTo(-W / 2 - 0.6, 0); tri.lineTo(W / 2 + 0.6, 0); tri.lineTo(0, 3.2); tri.closePath();
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: D + 0.8, bevelEnabled: false }), flat(0x3b2f3a));
+  roof.position.set(0, 0.5 + FH * 2, -D / 2 - 0.4); house.add(roof);
+  // 8 rooms: glowing back panels + floors
+  for (let fl = 0; fl < 2; fl++) for (let r = 0; r < 4; r++) {
+    const cx = -W / 2 + W / 8 + r * (W / 4), cy = 0.5 + fl * FH;
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(W / 4 - 0.35, FH - 0.4), new THREE.MeshBasicMaterial({ color: 0xffb347, toneMapped: false }));
+    glow.position.set(cx, cy + FH / 2, -D / 2 + 0.14); house.add(glow);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(W / 4 - 0.2, D - 0.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x332211, transparent: true, opacity: 0.85, toneMapped: false }));
+    floor.position.set(cx, cy + 0.12, 0); house.add(floor);
+    // a little appliance per room
+    const app = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.6), flat(0xdfe4ec)); app.position.set(cx - 0.6, cy + 0.55, -D / 2 + 0.8); house.add(app);
+    roomGlow.push({ glow, floor, phase: r * 1.3 + fl * 2.1, k: fl * 4 + r });
+  }
+  house.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.caseId = "case-energy"; clickables.push(o); } });
+  houseLight.position.set(0, 4, 6); house.add(houseLight);
+  scene.add(house);
+}
+// sensor data stream flowing into the house
+const STREAM_N = 420;
+const streamCurve = new THREE.CatmullRomCurve3([[HOUSE.x - 60, 14, 30], [HOUSE.x - 34, 10, 24], [HOUSE.x - 14, 6, 12], [HOUSE.x - 2, 3.5, 2]].map((a) => new THREE.Vector3(...a)));
+const streamGeo = new THREE.BufferGeometry();
+streamGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(STREAM_N * 3), 3));
+const streamSeed = Array.from({ length: STREAM_N }, () => [Math.random(), rand(-0.5, 0.5), rand(-0.5, 0.5)]);
+const stream = new THREE.Points(streamGeo, new THREE.PointsMaterial({ color: 0x6fe3ff, size: 0.18, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+scene.add(stream);
+
+// hologram: energy model board
+const hour = (t) => (t * 1.6) % 24;
+const usage = (k, h) => clamp(0.18 + 0.45 * Math.exp(-((h - 7.5 - (k % 3) * 0.4) ** 2) / 3) + 0.6 * Math.exp(-((h - 19 - (k % 4) * 0.5) ** 2) / 5) + 0.06 * Math.sin(k * 3 + h * 2), 0, 1);
+const energy = holo({
+  w: 13, h: 6.4, px: 900, near: p2Near, caseId: "case-energy",
+  draw: (c, W, H, t) => {
+    panelBg(c, W, H);
+    txt(c, "APPLIANCES ENERGY", 28, 50, 28, "#ffffff", 700);
+    txt(c, "~20,000 READINGS · 10-MIN", W - 28, 50, 16, "rgba(233,251,255,.6)", 500, "right");
+    const h = hour(t);
+    txt(c, `virtual clock ${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`, 28, 84, 16, "#ffb347");
+    // illustrative series + lag overlays
+    const x0 = 28, x1 = W * 0.6, y0 = H - 40, y1 = 110, N = 72;
+    const val = (hh) => usage(2, ((hh % 24) + 24) % 24);
+    const series = (lag, amp = 1) => Array.from({ length: N + 1 }, (_, k) => {
+      const hh = (k / N) * 24; return [x0 + (k / N) * (x1 - x0), y0 - (val(hh - lag) * amp) * (y0 - y1)];
+    });
+    line(c, series(0), "#ffb347", 4);
+    line(c, series(1, 0.92), "rgba(111,227,255,.9)", 2, [10, 6]);
+    line(c, series(0.5, 0.95), "rgba(111,227,255,.5)", 2, [4, 6]);
+    const cx = x0 + (h / 24) * (x1 - x0);
+    c.fillStyle = "rgba(255,179,71,.35)"; c.fillRect(cx - 1, y1, 2, y0 - y1);
+    txt(c, "— usage   - - 60-min lag   ··· 30-min lag   (illustrative)", x0, y0 + 26, 13, "rgba(233,251,255,.55)");
+    // stats
+    const sx = W * 0.65;
+    txt(c, "7/8", sx, 175, 64, "#6fe3ff", 700);
+    txt(c, "rooms: 60-min lag significant", sx, 205, 15, "rgba(233,251,255,.75)");
+    txt(c, "6/8", sx, 300, 64, "#ffb347", 700);
+    txt(c, "rooms: simpler baseline won", sx, 330, 15, "rgba(233,251,255,.75)");
+    txt(c, "selected by adjusted R² + diagnostics", sx, 380, 13, "rgba(233,251,255,.5)");
+  },
+});
+placeHolo(energy, HOUSE.x + 1, 13.2, HOUSE.z - 5, 0);
+
+/* ---------- night sky + runway ---------- */
+const stars = (() => {
+  const n = 1400, p = new Float32Array(n * 3);
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * Math.PI * 2, y = rand(0.08, 1), r = Math.sqrt(1 - y * y);
+    p.set([Math.cos(a) * r * 520, y * 520, Math.sin(a) * r * 520], k * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  scene.add(m); return m;
+})();
+const runway = [];
+for (let k = 0; k < 14; k++) for (const z of [-3.2, 3.2]) {
+  const x = PAD_END - 40 + k * 2.6;
+  if (x > PAD_END - 4) continue;
+  const l = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 4), new THREE.MeshBasicMaterial({ color: 0x6fe3ff, toneMapped: false }));
+  l.position.set(x, H(x, z) + 0.25, z); l.userData.k = k;
+  scene.add(l); runway.push(l);
+}
+
+/* ---------- per-frame update for the projects leg ---------- */
+const camDir = new THREE.Vector3();
+function updateProjects(s, t, dt, u) {
+  const night = smooth(3.4, 4.6, s);
+  const n1 = p1Near(), n2 = p2Near();
+  stars.material.opacity = night * 0.9;
+  for (const c of floodCones) c.material.opacity = 0.035 * smooth(3.2, 4.0, s);
+  fieldLight.intensity = 60 * smooth(3.2, 4.0, s);
+  houseLight.intensity = 40 * night;
+
+  // holograms: redraw only when close, with a flicker-in
+  for (const H_ of holos) {
+    const near = H_.near();
+    H_.mesh.visible = H_.mesh.userData.beam.visible = near > 0.02;
+    if (!H_.mesh.visible) continue;
+    const flick = near < 0.6 ? (Math.random() > 0.15 ? 1 : 0.4) : 1;
+    H_.mesh.material.opacity = near * flick;
+    H_.mesh.userData.beam.material.opacity = 0.12 * near;
+    if ((frameN + holos.indexOf(H_)) % 3 === 0) { H_.draw(H_.ctx, H_.W, H_.Hh, t); H_.tex.needsUpdate = true; }
+    H_.mesh.position.y += Math.sin(t * 1.4 + H_.W) * 0.004;
+    const hovered = hoverMesh === H_.mesh;
+    H_.mesh.scale.setScalar(lerp(H_.mesh.scale.x, hovered ? 1.06 : 1, 0.2));
+  }
+
+  // rooms glow with (synthetic) usage over a virtual day
+  const h = hour(t);
+  for (const r of roomGlow) {
+    const v = usage(r.k, h);
+    r.glow.material.color.setRGB(lerp(0.12, 1.0, v), lerp(0.22, 0.62, v), lerp(0.45, 0.18, v)).multiplyScalar(0.45 + night * 0.4);
+    r.floor.material.color.setRGB(lerp(0.05, 0.35, v), lerp(0.08, 0.2, v), lerp(0.18, 0.06, v));
+  }
+
+  // data stream
+  stream.material.opacity = 0.9 * n2;
+  stream.visible = n2 > 0.02;
+  if (stream.visible) {
+    const a = streamGeo.attributes.position.array, p = new THREE.Vector3();
+    for (let k = 0; k < STREAM_N; k++) {
+      const [o, dy, dz] = streamSeed[k], q = (o + t * 0.12) % 1;
+      streamCurve.getPoint(q, p);
+      const spread = 1 - q;
+      a.set([p.x, p.y + dy * spread * 2, p.z + dz * spread * 2], k * 3);
+    }
+    streamGeo.attributes.position.needsUpdate = true;
+  }
+
+  // runway chase lights
+  const landAmt = smooth(5.3, 6, s);
+  for (const l of runway) {
+    const ph = ((t * 1.6 - l.userData.k * 0.12) % 1 + 1) % 1;
+    l.visible = landAmt > 0.02;
+    l.material.color.setRGB(0.25 + 0.75 * (ph < 0.12 ? 1 : 0.15), 0.6 + 0.4 * (ph < 0.12 ? 1 : 0.2), 1);
+  }
+}
+
+/* ---------- click a hologram → case study ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let hoverMesh = null;
+function pick(e) {
+  if (anyDialogOpen()) return null;
+  if (e.target.closest && e.target.closest(".card, .topbar, dialog, a, button")) return null;
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(clickables.filter((m) => m.visible !== false), false);
+  return hits.length ? hits[0].object : null;
+}
+addEventListener("pointermove", (e) => {
+  const m = pick(e);
+  hoverMesh = m;
+  document.body.classList.toggle("hovering", !!m);
+});
+addEventListener("click", (e) => { const m = pick(e); if (m) openCase(m.userData.caseId); });
+function anyDialogOpen() { return !!document.querySelector("dialog[open]"); }
+function openCase(id) {
+  const d = document.getElementById(id);
+  if (d && !d.open) d.showModal();
+}
+document.querySelectorAll("[data-case]").forEach((b) => b.addEventListener("click", () => openCase(b.dataset.case)));
+document.querySelectorAll("dialog.case").forEach((d) => {
+  d.querySelector(".close").addEventListener("click", () => d.close());
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); // backdrop
+});
+
 /* ---------- drone ---------- */
 const drone = new THREE.Group();
 const props = [];
@@ -400,7 +806,9 @@ const ATMOS = [
   { top: C("#3f8fdc"), bottom: C("#d4ecf8"), sun: C("#ffffff"), si: 2.6, hi: 0.9, fog: C("#cfe6f3") }, // clear day
   { top: C("#46505e"), bottom: C("#9aa4ae"), sun: C("#d0d8e2"), si: 1.1, hi: 0.7, fog: C("#98a2ac") }, // storm cell
   { top: C("#5b7fb4"), bottom: C("#ffd296"), sun: C("#ffb066"), si: 2.4, hi: 0.75, fog: C("#f3cf9e") }, // golden hour
-  { top: C("#141c38"), bottom: C("#e8836a"), sun: C("#ff9a6a"), si: 1.2, hi: 0.5, fog: C("#b5746a") }, // dusk
+  { top: C("#141a36"), bottom: C("#d9735e"), sun: C("#ff9a6a"), si: 0.9, hi: 0.45, fog: C("#7a4f5a") }, // dusk, floodlights on
+  { top: C("#050916"), bottom: C("#1b2447"), sun: C("#9fb4ff"), si: 0.45, hi: 0.32, fog: C("#141b36") }, // night
+  { top: C("#060a18"), bottom: C("#2a2552"), sun: C("#a9b8ff"), si: 0.45, hi: 0.32, fog: C("#1b1a3a") }, // night landing
 ];
 // camera offset relative to the drone, per waypoint
 const CAM = [
@@ -408,16 +816,20 @@ const CAM = [
   new THREE.Vector3(-3, 5, 15),
   new THREE.Vector3(-11, -3.5, 12),
   new THREE.Vector3(-5, 6.5, 13),
+  new THREE.Vector3(-5, 8, 21),
+  new THREE.Vector3(-3, 5, 19),
   new THREE.Vector3(-8, 4.5, 10),
 ];
-const SHIFT = [-0.2, 0.2, -0.2, 0.2, 0];
-const SHIFTY = [0, 0, 0, 0, -0.24]; // landing: keep the pad below the card // horizontal view offset (text sits on the other side)
-const WPT = ["TAKEOFF · BGSU", "WP1 · RAMP BRIDGE", "WP2 · VISTA AIRSPACE", "WP3 · H2OHIO WETLAND", "LANDING"];
+const SHIFT = [-0.2, 0.2, -0.2, 0.2, -0.2, 0.2, 0];
+const SHIFTY = [0, 0, 0, 0, 0, 0, -0.24]; // landing: keep the pad below the card // horizontal view offset (text sits on the other side)
+const WPT = ["TAKEOFF · BGSU", "WP1 · RAMP BRIDGE", "WP2 · VISTA AIRSPACE", "WP3 · H2OHIO WETLAND", "P1 · ATHLETICS AI", "P2 · ENERGY HOUSE", "LANDING"];
 
 /* ---------- scroll ---------- */
 const sections = [...document.querySelectorAll("main section")];
 let target = 0, cur = 0;
+const atParam = new URLSearchParams(location.search).get("at"); // testing: pin the flight to a waypoint
 function readScroll() {
+  if (atParam !== null) { target = +atParam; return; }
   const y = scrollY + innerHeight * 0.5;
   const mids = sections.map((s) => s.offsetTop + s.offsetHeight / 2);
   if (y <= mids[0]) target = 0;
@@ -434,7 +846,8 @@ const clock = new THREE.Clock();
 const P = new THREE.Vector3(), T = new THREE.Vector3(), prevP = new THREE.Vector3(), camTarget = new THREE.Vector3(), look = new THREE.Vector3(), off = new THREE.Vector3();
 const tmp = new THREE.Color();
 let camInit = false, speedS = 0, flash = 0, nextFlash = 3, shift = SHIFT[0], shiftY = 0, frameN = 0;
-const hud = { alt: document.getElementById("hAlt"), spd: document.getElementById("hSpd"), hdg: document.getElementById("hHdg"), bat: document.getElementById("hBat"), wpt: document.getElementById("hWpt") };
+const hudEl = document.querySelector(".hud"), clickHint = document.getElementById("clickHint");
+const hud = { mode: document.getElementById("hMode"), alt: document.getElementById("hAlt"), spd: document.getElementById("hSpd"), hdg: document.getElementById("hHdg"), bat: document.getElementById("hBat"), wpt: document.getElementById("hWpt") };
 const routeFill = document.getElementById("routeFill"), routeDots = [...document.querySelectorAll(".route-dots span")];
 
 function uFromS(s) {
@@ -445,8 +858,8 @@ function uFromS(s) {
 
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  cur += (target - cur) * (reduced ? 1 : 1 - Math.exp(-dt * 3));
-  const s = cur, i = Math.min(Math.floor(s), 3), f = s - i, e = smooth(0, 1, f);
+  cur += (target - cur) * (reduced || snap ? 1 : 1 - Math.exp(-dt * 3));
+  const s = cur, i = Math.min(Math.floor(s), STOPS.length - 2), f = s - i, e = smooth(0, 1, f);
 
   // drone along path
   const u = uFromS(s);
@@ -528,7 +941,9 @@ function frame() {
     waterGeo.computeVertexNormals();
   }
 
-  for (const c of clouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 440) c.position.x = -80; }
+  updateProjects(s, t, dt, u);
+
+  for (const c of clouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 640) c.position.x = -80; }
 
   // camera
   off.copy(CAM[i]).lerp(CAM[i + 1], e);
@@ -536,12 +951,12 @@ function frame() {
   camTarget.copy(drone.position).add(off);
   camTarget.x += mouse.x * 1.2; camTarget.y -= mouse.y * 0.8;
   if (!camInit) { camera.position.copy(camTarget); camInit = true; }
-  camera.position.lerp(camTarget, reduced ? 1 : 1 - Math.exp(-dt * 4));
+  camera.position.lerp(camTarget, reduced || snap ? 1 : 1 - Math.exp(-dt * 4));
   const minY = H(camera.position.x, camera.position.z) + 1.2;
   if (camera.position.y < minY) camera.position.y = minY;
   camera.lookAt(drone.position);
   const wantShift = mobile() ? 0 : lerp(SHIFT[i], SHIFT[i + 1], e);
-  shift = lerp(shift, wantShift, 0.15);
+  shift = snap ? wantShift : lerp(shift, wantShift, 0.15);
   shiftY = lerp(shiftY, mobile() ? 0.16 : lerp(SHIFTY[i], SHIFTY[i + 1], e), 0.15);
   camera.setViewOffset(innerWidth, innerHeight, shift * innerWidth, shiftY * innerHeight, innerWidth, innerHeight);
 
@@ -550,9 +965,13 @@ function frame() {
     hud.alt.textContent = Math.max(0, Math.round((drone.position.y - 1.45) * 3.28));
     hud.spd.textContent = Math.round(speedS * 2.237);
     hud.hdg.textContent = String(Math.round(((90 - (yaw * 180) / Math.PI) % 360 + 360) % 360)).padStart(3, "0");
-    hud.bat.textContent = Math.round(100 - u * 58);
+    hud.bat.textContent = Math.round(100 - u * 71);
     const w = Math.round(s);
     hud.wpt.textContent = WPT[w];
+    const proj = w >= 4 && w <= 5;
+    hud.mode.textContent = w >= 4 ? (w === 6 ? "RTB" : "PROJECTS") : "WORK";
+    hudEl.classList.toggle("proj", w >= 4);
+    clickHint.classList.toggle("show", proj && Math.abs(s - w) < 0.25 && !anyDialogOpen());
     routeFill.style.width = (u * 100).toFixed(1) + "%";
     routeDots.forEach((d, k) => d.classList.toggle("on", k <= w));
   }
@@ -562,11 +981,18 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+if (snap) {
+  document.getElementById("loader").remove();
+  document.documentElement.style.scrollBehavior = "auto";
+  const el = location.hash && document.querySelector(location.hash);
+  if (el) scrollTo(0, el.offsetTop + el.offsetHeight / 2 - innerHeight / 2);
+  sections.forEach((sec) => sec.classList.add("in"));
+}
 readScroll();
 cur = target;
 path.getPointAt(uFromS(cur), prevP);
 frame();
-requestAnimationFrame(() => setTimeout(() => document.getElementById("loader").classList.add("done"), 900));
+if (!snap) requestAnimationFrame(() => setTimeout(() => document.getElementById("loader").classList.add("done"), 900));
 
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
