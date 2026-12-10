@@ -396,3 +396,9 @@ body.flying .big-scroll { opacity: 0; visibility: hidden; transform: translate(-
   .next-cue .nc-arrow { width: 26px; height: 26px; }
   .panel, .panel.left, .panel.right, .panel.center { padding-bottom: 84px; }
 }
+
+/* ---------- v15: phones — no flight readout, it's decoration and blocks the view ---------- */
+@media (max-width: 820px) {
+  .hud { display: none; }
+  .panel, .panel.left, .panel.right, .panel.center { padding-bottom: 68px; }
+}
