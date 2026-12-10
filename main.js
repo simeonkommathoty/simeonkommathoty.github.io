@@ -38,7 +38,7 @@ function vnoise(x, y) {
 function fbm(x, y) { let a = 0.5, f = 1, s = 0; for (let i = 0; i < 4; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s; }
 
 /* ---------- world layout ---------- */
-const RIVER_X = 90, VISTA_X = 180, WET_X = 270, STADIUM = { x: 395, z: -16 }, HOUSE = { x: 474, z: -3 }, PAD_END = 548;
+const RIVER_X = 90, VISTA_X = 180, WET_X = 270, ACM = { x: 342, z: -12 }, STADIUM = { x: 455, z: -16 }, HOUSE = { x: 534, z: -3 }, PAD_END = 608;
 const riverCenter = (z) => RIVER_X + Math.sin(z * 0.05) * 6;
 
 function H(x, z) {
@@ -57,6 +57,7 @@ function H(x, z) {
   const sd = Math.hypot((x - STADIUM.x) / 36, (z - STADIUM.z) / 27);
   h = lerp(h, 0.6, smooth(1.25, 0.95, sd));
   h = lerp(h, 0.6, smooth(16, 9, Math.hypot(x - HOUSE.x, z - HOUSE.z)));
+  h = lerp(h, 0.6, smooth(26, 17, Math.hypot(x - ACM.x, z - ACM.z))); // campus plaza
   // helipads
   for (const px of [0, PAD_END]) { const d = Math.hypot(x - px, z); h = lerp(h, 0.6, smooth(14, 6, d)); }
   return h;
@@ -86,8 +87,8 @@ scene.add(sun, sun.target);
 
 /* ---------- terrain ---------- */
 {
-  const W = 760, D = 260, geo = new THREE.PlaneGeometry(W, D, 360, 124).rotateX(-Math.PI / 2).toNonIndexed();
-  geo.translate(250, 0, 0);
+  const W = 860, D = 260, geo = new THREE.PlaneGeometry(W, D, 400, 124).rotateX(-Math.PI / 2).toNonIndexed();
+  geo.translate(280, 0, 0);
   const p = geo.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) p.setY(i, H(p.getX(i), p.getZ(i)));
   const c = new THREE.Color();
@@ -113,7 +114,7 @@ scene.add(sun, sun.target);
 }
 
 /* ---------- water ---------- */
-const waterGeo = new THREE.PlaneGeometry(760, 260, 190, 65).rotateX(-Math.PI / 2).translate(250, -0.15, 0);
+const waterGeo = new THREE.PlaneGeometry(860, 260, 215, 65).rotateX(-Math.PI / 2).translate(280, -0.15, 0);
 const waterBase = waterGeo.attributes.position.array.slice();
 const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({
   color: 0x3d86b8, flatShading: true, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.88,
@@ -130,14 +131,15 @@ scene.add(water);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
   let n = 0, tries = 0;
   while (n < N && tries++ < 40000) {
-    const x = rand(-80, 620), z = rand(-120, 120), h = H(x, z);
+    const x = rand(-80, 700), z = rand(-120, 120), h = H(x, z);
     if (h < 0.7 || h > 11) continue;
     if (Math.abs(x - RIVER_X) < 30 && Math.abs(z) < 7) continue;
     if (Math.abs(x - WET_X) < 40 && Math.abs(z) < 45) continue;
     if (Math.hypot(x, z) < 14 || Math.hypot(x - PAD_END, z) < 14) continue;
     if (Math.abs(z) < 10) continue; // keep the flight corridor open
-    if (z > -10 && z < 36 && [0, RIVER_X, VISTA_X, WET_X, STADIUM.x, HOUSE.x, PAD_END].some((sx) => Math.abs(x - sx) < 36)) continue; // camera sight lines
+    if (z > -10 && z < 36 && [0, RIVER_X, VISTA_X, WET_X, ACM.x, STADIUM.x, HOUSE.x, PAD_END].some((sx) => Math.abs(x - sx) < 36)) continue; // camera sight lines
     if (Math.hypot((x - STADIUM.x) / 40, (z - STADIUM.z) / 31) < 1) continue;
+    if (Math.hypot(x - ACM.x, z - ACM.z) < 30) continue;
     const k = rand(0.7, 1.5);
     q.setFromAxisAngle(v.set(0, 1, 0), rand(0, 6.28));
     m.compose(v.set(x, h - 0.1, z), q, s.set(k, k * rand(0.8, 1.3), k));
@@ -278,7 +280,7 @@ function cloud(x, y, z, scale, color) {
   scene.add(g); clouds.push(g);
   return g;
 }
-for (let i = 0; i < 34; i++) cloud(rand(-60, 620), rand(30, 48), rand(-110, 110) * (Math.random() < 0.5 ? 1 : 0.6), rand(1, 2.2), 0xffffff);
+for (let i = 0; i < 34; i++) cloud(rand(-60, 700), rand(30, 48), rand(-110, 110) * (Math.random() < 0.5 ? 1 : 0.6), rand(1, 2.2), 0xffffff);
 const storm = [];
 for (let i = 0; i < 10; i++) {
   const side = i % 2 ? 1 : -1;
@@ -288,8 +290,8 @@ for (let i = 0; i < 10; i++) {
 /* ---------- flight path ---------- */
 const path = new THREE.CatmullRomCurve3([
   [0, 1.45, 0], [6, 5, -2], [28, 10, 4], [58, 9, 12], [90, 6.2, 11], [118, 10, 9],
-  [148, 17, 0], [180, 20, 0], [210, 17, 2], [240, 9, 7], [268, 3.4, 7], [296, 6, 3], [324, 10, 2], [356, 14, 8],
-  [392, 15, 14], [428, 11, 15], [466, 6.5, 13], [500, 6, 8], [530, 4, 2], [PAD_END, 1.45, 0],
+  [148, 17, 0], [180, 20, 0], [210, 17, 2], [240, 9, 7], [268, 3.4, 7], [296, 6, 3], [318, 8.5, 7], [340, 9, 10], [372, 11, 10], [416, 14, 8],
+  [452, 15, 14], [488, 11, 15], [530, 6.5, 13], [560, 6, 8], [590, 4, 2], [PAD_END, 1.45, 0],
 ].map((a) => new THREE.Vector3(...a)), false, "centripetal", 0.5);
 const PATH_LEN = path.getLength();
 function nearestU(target) {
@@ -297,7 +299,7 @@ function nearestU(target) {
   for (let i = 0; i <= 2000; i++) { path.getPointAt(i / 2000, p); const d = p.distanceToSquared(target); if (d < bd) { bd = d; best = i / 2000; } }
   return best;
 }
-const STOPS = [0, ...[[90, 6.2, 11], [180, 20, 0], [268, 3.4, 7], [392, 15, 14], [466, 6.5, 13]].map((a) => nearestU(new THREE.Vector3(...a))), 1];
+const STOPS = [0, ...[[90, 6.2, 11], [180, 20, 0], [268, 3.4, 7], [340, 9, 10], [452, 15, 14], [530, 6.5, 13]].map((a) => nearestU(new THREE.Vector3(...a))), 1];
 
 // dotted flight path line
 {
@@ -524,8 +526,9 @@ function dashboard(title, color, labels) {
     txt(c, "TREND · ROLLING AVG", lx, by + 24, 13, "rgba(233,251,255,.5)");
   };
 }
-const p1Near = () => 1 - clamp(Math.abs(cur - 4) * 1.4, 0, 1);
-const p2Near = () => 1 - clamp(Math.abs(cur - 5) * 1.4, 0, 1);
+const p1Near = () => 1 - clamp(Math.abs(cur - 5) * 1.4, 0, 1);
+const p2Near = () => 1 - clamp(Math.abs(cur - 6) * 1.4, 0, 1);
+const lNear = () => 1 - clamp(Math.abs(cur - 4) * 1.4, 0, 1);
 const hockey = holo({ w: 11, h: 6.2, px: 720, near: p1Near, caseId: "case-athletics", draw: dashboard("HOCKEY", "#6fe3ff", ["SHOTS", "FACEOFF %", "+/-"]) });
 const volley = holo({ w: 11, h: 6.2, px: 720, near: p1Near, caseId: "case-athletics", draw: dashboard("VOLLEYBALL", "#ffb347", ["KILLS", "HITTING %", "DIGS"]) });
 placeHolo(hockey, STADIUM.x - 9, 12.5, STADIUM.z + 2, 0.18);
@@ -657,7 +660,145 @@ const energy = holo({
     txt(c, "selected by adjusted R² + diagnostics", sx, 380, 13, "rgba(233,251,255,.5)");
   },
 });
-placeHolo(energy, HOUSE.x + 1, 13.2, HOUSE.z - 5, 0);
+placeHolo(energy, HOUSE.x + 1, 11.9, HOUSE.z - 5, 0);
+
+/* =========================================================
+   L1 · LEADERSHIP — ACM Student Chapter event at sunset
+   ========================================================= */
+const BASE_CROWD = 54, MAX_CROWD = 70; // 54 → 70 is the +30% participation growth
+const crowdBody = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.27, 0.62, 3, 8).translate(0, 0.6, 0), flat(0xffffff), MAX_CROWD + 7);
+const crowdHead = new THREE.InstancedMesh(new THREE.SphereGeometry(0.21, 8, 6).translate(0, 1.38, 0), flat(0xffffff), MAX_CROWD + 7);
+const crowdSpots = []; // [x, z, rotY, isTeam]
+const bulbs = [], shirtColors = [], skinColors = [];
+{
+  const A = ACM, Y = 0.6, g = new THREE.Group();
+  g.position.set(A.x, Y, A.z);
+  // plaza
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(16, 16.5, 0.24, 48), flat(0xcfc7b8));
+  plaza.position.y = 0.1; plaza.receiveShadow = true; g.add(plaza);
+  const inlay = new THREE.Mesh(new THREE.RingGeometry(5.5, 6.2, 48).rotateX(-Math.PI / 2), flat(0xfe5000));
+  inlay.position.set(0, 0.24, 2); g.add(inlay);
+  // academic hall (brick, columns, pediment, lit windows)
+  const brick = flat(0x8c3b2a), stone = flat(0xece6da);
+  const hall = new THREE.Mesh(new THREE.BoxGeometry(28, 9, 8), brick);
+  hall.position.set(0, 4.5, -17); hall.castShadow = hall.receiveShadow = true; g.add(hall);
+  const cornice = new THREE.Mesh(new THREE.BoxGeometry(29, 0.6, 9), stone); cornice.position.set(0, 9.2, -17); g.add(cornice);
+  const tri = new THREE.Shape(); tri.moveTo(-7, 0); tri.lineTo(7, 0); tri.lineTo(0, 3.2); tri.closePath();
+  const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 1.2, bevelEnabled: false }), stone);
+  ped.position.set(0, 9.5, -12.9); g.add(ped);
+  for (let k = 0; k < 6; k++) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 8.6, 10), stone);
+    col.position.set(-6.25 + k * 2.5, 4.6, -12.2); col.castShadow = true; g.add(col);
+  }
+  const win = new THREE.MeshBasicMaterial({ color: 0xffcf7a, toneMapped: false });
+  for (const wx of [-12, -10, -8, 8, 10, 12]) for (const wy of [2.6, 6.2]) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.8), win); w.position.set(wx, wy, -12.98); g.add(w);
+  }
+  // BGSU banners on the hall
+  for (const [bx, c] of [[-9, 0xfe5000], [9, 0x4f2c1d]]) {
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 4.2), flat(c, { side: THREE.DoubleSide })); b.position.set(bx, 6.4, -12.9); g.add(b);
+  }
+  // stage + podium
+  const stage = new THREE.Mesh(new THREE.BoxGeometry(12, 0.9, 5), flat(0x2b2f38));
+  stage.position.set(0, 0.55, -8.5); stage.castShadow = stage.receiveShadow = true; g.add(stage);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(12, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: 0xfe5000, toneMapped: false }));
+  lip.position.set(0, 1.0, -6); g.add(lip);
+  const podium = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.3, 0.7), flat(0x4f2c1d)); podium.position.set(3.2, 1.65, -7.2); g.add(podium);
+  // lamp posts with string lights
+  const posts = [[-13, -4], [-9, 9], [9, 9], [13, -4]];
+  for (const [px, pz] of posts) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 5.2, 6), flat(0x2a2d33)); p.position.set(px, 2.6, pz); g.add(p);
+  }
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd58a, toneMapped: false });
+  for (let k = 0; k < posts.length - 1; k++) {
+    const [ax, az] = posts[k], [bx, bz] = posts[k + 1];
+    for (let n = 1; n < 12; n++) {
+      const q = n / 12, sag = Math.sin(q * Math.PI) * 1.3;
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 4), bulbMat);
+      bl.position.set(lerp(ax, bx, q), 5.1 - sag, lerp(az, bz, q)); g.add(bl); bulbs.push(bl);
+    }
+  }
+  // crowd spots (in arcs facing the stage), then the 7-person exec team on stage
+  const sx = 0, sz = -8.5;
+  const spots = [];
+  for (let row = 0; row < 6; row++) {
+    const r = 5 + row * 1.5, n = 9 + row * 2;
+    for (let k = 0; k < n; k++) {
+      const a = lerp(-1.05, 1.05, (k + 0.5) / n) + rand(-0.04, 0.04);
+      spots.push([sx + Math.sin(a) * r, sz + Math.cos(a) * r + 0.6, Math.PI + a]);
+    }
+  }
+  spots.sort(() => Math.random() - 0.5);
+  for (let k = 0; k < MAX_CROWD; k++) crowdSpots.push([...spots[k], false]);
+  for (let k = 0; k < 7; k++) crowdSpots.push([-4.6 + k * 1.15, -9.6, 0, true]);
+  const shirts = [0x4fb3ff, 0x5dff9d, 0xffffff, 0xc9a6ff, 0x3a3f47, 0x6fe3ff, 0xffd166, 0x8a90a0];
+  crowdSpots.forEach(([, , , team], k) => {
+    shirtColors.push(new THREE.Color(team ? 0xfe5000 : shirts[k % shirts.length]));
+    skinColors.push(new THREE.Color().setHSL(0.07, rand(0.3, 0.55), rand(0.25, 0.6)));
+  });
+  crowdBody.castShadow = true;
+  g.add(crowdBody, crowdHead);
+  scene.add(g);
+}
+const crowdM = new THREE.Matrix4(), crowdQ = new THREE.Quaternion(), crowdV = new THREE.Vector3(), crowdS = new THREE.Vector3(1, 1, 1), upY = new THREE.Vector3(0, 1, 0);
+let crowdNow = BASE_CROWD;
+function placeCrowd(t, count) {
+  let n = 0;
+  crowdSpots.forEach(([x, z, ry, team], k) => {
+    if (!team && k >= count) return;
+    const hop = team ? 0.9 : 0; // the team stands on the stage
+    const cheer = Math.max(0, Math.sin(t * 3 + k * 1.7)) * 0.12;
+    crowdQ.setFromAxisAngle(upY, ry);
+    crowdM.compose(crowdV.set(x, 0.24 + hop + cheer, z), crowdQ, crowdS);
+    crowdBody.setMatrixAt(n, crowdM); crowdHead.setMatrixAt(n, crowdM);
+    crowdBody.setColorAt(n, shirtColors[k]); crowdHead.setColorAt(n, skinColors[k]);
+    n++;
+  });
+  crowdBody.count = crowdHead.count = n;
+  crowdBody.instanceMatrix.needsUpdate = crowdHead.instanceMatrix.needsUpdate = true;
+  crowdBody.instanceColor.needsUpdate = crowdHead.instanceColor.needsUpdate = true;
+}
+placeCrowd(0, BASE_CROWD);
+
+// hologram: chapter board above the stage
+const acmBoard = holo({
+  w: 12, h: 5.6, px: 900, near: lNear, glow: 0xffd166,
+  draw: (c, W, H, t) => {
+    panelBg(c, W, H, "255,209,102");
+    txt(c, "ACM STUDENT CHAPTER · BGSU", 30, 54, 30, "#ffffff", 700);
+    txt(c, "PRESIDENT · SEP 2025 — PRESENT", W - 30, 54, 16, "rgba(255,240,210,.75)", 500, "right");
+    const pct = Math.round((crowdNow / BASE_CROWD - 1) * 100);
+    const tiles = [["EXEC TEAM", "6–8"], ["EVENTS", "5+"], ["ATTENDEES / EVENT", "50+"], ["PARTICIPATION", `+${pct}%`]];
+    const tw = (W - 60 - 3 * 14) / 4;
+    tiles.forEach(([k, v], n) => {
+      const x = 30 + n * (tw + 14);
+      c.fillStyle = n === 3 ? "rgba(255,209,102,.22)" : "rgba(255,255,255,.07)"; c.fillRect(x, 84, tw, 130);
+      txt(c, k, x + 16, 116, 15, "rgba(255,240,210,.7)");
+      txt(c, v, x + 16, 186, 58, n === 3 ? "#ffd166" : "#ffffff", 700);
+    });
+    // event timeline: five events lighting up in turn
+    const ty = 280, x0 = 50, x1 = W - 50, lit = Math.floor((t * 0.9) % 7);
+    line(c, [[x0, ty], [x1, ty]], "rgba(255,209,102,.35)", 3);
+    for (let n = 0; n < 5; n++) {
+      const x = lerp(x0, x1, n / 4), on = n < lit;
+      c.fillStyle = on ? "#ffd166" : "rgba(255,255,255,.15)"; c.beginPath(); c.arc(x, ty, on ? 13 : 9, 0, 7); c.fill();
+      txt(c, `EVENT ${n + 1}`, x, ty + 40, 14, on ? "#fff1cf" : "rgba(255,240,210,.45)", 500, "center");
+    }
+    txt(c, `tonight: ${crowdNow} in the crowd`, 30, H - 26, 16, "rgba(255,240,210,.7)");
+    txt(c, "targeted outreach → more people show up", W - 30, H - 26, 16, "rgba(255,240,210,.55)", 500, "right");
+  },
+});
+placeHolo(acmBoard, ACM.x, 7.4, ACM.z - 10.6, 0);
+
+function updateACM(t) {
+  const near = lNear();
+  for (const b of bulbs) b.visible = near > 0.01 || cur > 3.4;
+  if (near < 0.02) return;
+  // the crowd grows from 54 to 70 (+30%) and loops
+  const ph = (t * 0.22) % 1.5, grow = smooth(0.1, 0.9, Math.min(ph, 1));
+  crowdNow = Math.round(lerp(BASE_CROWD, MAX_CROWD, grow));
+  if (frameN % 2 === 0) placeCrowd(t, crowdNow);
+}
 
 /* ---------- night sky + runway ---------- */
 const stars = (() => {
@@ -682,11 +823,12 @@ for (let k = 0; k < 14; k++) for (const z of [-3.2, 3.2]) {
 /* ---------- per-frame update for the projects leg ---------- */
 const camDir = new THREE.Vector3();
 function updateProjects(s, t, dt, u) {
-  const night = smooth(3.4, 4.6, s);
+  updateACM(t);
+  const night = smooth(4.4, 5.6, s);
   const n1 = p1Near(), n2 = p2Near();
   stars.material.opacity = night * 0.9;
-  for (const c of floodCones) c.material.opacity = 0.035 * smooth(3.2, 4.0, s);
-  fieldLight.intensity = 60 * smooth(3.2, 4.0, s);
+  for (const c of floodCones) c.material.opacity = 0.035 * smooth(4.2, 5.0, s);
+  fieldLight.intensity = 60 * smooth(4.2, 5.0, s);
   houseLight.intensity = 40 * night;
 
   // holograms: redraw only when close, with a flicker-in
@@ -726,7 +868,7 @@ function updateProjects(s, t, dt, u) {
   }
 
   // runway chase lights
-  const landAmt = smooth(5.3, 6, s);
+  const landAmt = smooth(6.3, 7, s);
   for (const l of runway) {
     const ph = ((t * 1.6 - l.userData.k * 0.12) % 1 + 1) % 1;
     l.visible = landAmt > 0.02;
@@ -806,6 +948,7 @@ const ATMOS = [
   { top: C("#3f8fdc"), bottom: C("#d4ecf8"), sun: C("#ffffff"), si: 2.6, hi: 0.9, fog: C("#cfe6f3") }, // clear day
   { top: C("#46505e"), bottom: C("#9aa4ae"), sun: C("#d0d8e2"), si: 1.1, hi: 0.7, fog: C("#98a2ac") }, // storm cell
   { top: C("#5b7fb4"), bottom: C("#ffd296"), sun: C("#ffb066"), si: 2.4, hi: 0.75, fog: C("#f3cf9e") }, // golden hour
+  { top: C("#2a3570"), bottom: C("#ff9a62"), sun: C("#ffa868"), si: 1.7, hi: 0.6, fog: C("#e9a27a") }, // sunset (ACM)
   { top: C("#141a36"), bottom: C("#d9735e"), sun: C("#ff9a6a"), si: 0.9, hi: 0.45, fog: C("#7a4f5a") }, // dusk, floodlights on
   { top: C("#050916"), bottom: C("#1b2447"), sun: C("#9fb4ff"), si: 0.45, hi: 0.32, fog: C("#141b36") }, // night
   { top: C("#060a18"), bottom: C("#2a2552"), sun: C("#a9b8ff"), si: 0.45, hi: 0.32, fog: C("#1b1a3a") }, // night landing
@@ -816,13 +959,14 @@ const CAM = [
   new THREE.Vector3(-3, 5, 15),
   new THREE.Vector3(-11, -3.5, 12),
   new THREE.Vector3(-5, 6.5, 13),
+  new THREE.Vector3(-4, 4.5, 17),
   new THREE.Vector3(-5, 8, 21),
-  new THREE.Vector3(-3, 5, 19),
+  new THREE.Vector3(3, 5.5, 21),
   new THREE.Vector3(-8, 4.5, 10),
 ];
-const SHIFT = [-0.2, 0.2, -0.2, 0.2, -0.2, 0.2, 0];
-const SHIFTY = [0, 0, 0, 0, 0, 0, -0.24]; // landing: keep the pad below the card // horizontal view offset (text sits on the other side)
-const WPT = ["TAKEOFF · BGSU", "WP1 · RAMP BRIDGE", "WP2 · VISTA AIRSPACE", "WP3 · H2OHIO WETLAND", "P1 · ATHLETICS AI", "P2 · ENERGY HOUSE", "LANDING"];
+const SHIFT = [-0.2, 0.2, -0.2, 0.2, -0.2, 0.12, -0.12, 0];
+const SHIFTY = [0, 0, 0, 0, 0, 0, -0.1, -0.24]; // landing: keep the pad below the card
+const WPT = ["TAKEOFF · BGSU", "WP1 · RAMP BRIDGE", "WP2 · VISTA AIRSPACE", "WP3 · H2OHIO WETLAND", "L1 · ACM @ BGSU", "P1 · ATHLETICS AI", "P2 · ENERGY HOUSE", "LANDING"];
 
 /* ---------- scroll ---------- */
 const sections = [...document.querySelectorAll("main section")];
@@ -848,7 +992,7 @@ const tmp = new THREE.Color();
 let nudgeAt = -99, camInit = false, speedS = 0, flash = 0, nextFlash = 3, shift = SHIFT[0], shiftY = 0, frameN = 0;
 const hudEl = document.querySelector(".hud"), clickHint = document.getElementById("clickHint");
 const nextCue = document.getElementById("nextCue"), nextLabel = document.getElementById("nextLabel");
-const NEXT = ["", "Next · WP2 · VR flight training", "Next · WP3 · Wetland research", "Next · Projects · AI for BGSU Athletics", "Next · P2 · Energy prediction", "Next · Landing · Contact"];
+const NEXT = ["", "Next · WP2 · VR flight training", "Next · WP3 · Wetland research", "Next · L1 · ACM President", "Next · Projects · AI for BGSU Athletics", "Next · P2 · Energy prediction", "Next · Landing · Contact"];
 nextCue.addEventListener("click", (e) => {
   e.preventDefault();
   const n = sections[(+nextCue.dataset.w || 0) + 1];
@@ -953,7 +1097,7 @@ function frame() {
 
   updateProjects(s, t, dt, u);
 
-  for (const c of clouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 640) c.position.x = -80; }
+  for (const c of clouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 720) c.position.x = -80; }
 
   // camera
   off.copy(CAM[i]).lerp(CAM[i + 1], e);
@@ -978,12 +1122,13 @@ function frame() {
     hud.bat.textContent = Math.round(100 - u * 71);
     const w = Math.round(s);
     hud.wpt.textContent = WPT[w];
-    const proj = w >= 4 && w <= 5;
-    hud.mode.textContent = w >= 4 ? (w === 6 ? "RTB" : "PROJECTS") : "WORK";
-    hudEl.classList.toggle("proj", w >= 4);
+    const proj = w >= 5 && w <= 6;
+    hud.mode.textContent = w === 4 ? "LEADERSHIP" : w >= 5 ? (w === 7 ? "RTB" : "PROJECTS") : "WORK";
+    hudEl.classList.toggle("proj", w >= 5);
+    hudEl.classList.toggle("ldr", w === 4);
     clickHint.classList.toggle("show", proj && Math.abs(s - w) < 0.25 && !anyDialogOpen());
     // smaller "scroll down" cue at every stop after the first screen
-    const showCue = w >= 1 && w <= 5 && Math.abs(s - w) < 0.3 && document.body.classList.contains("flying") && !anyDialogOpen();
+    const showCue = w >= 1 && w <= 6 && Math.abs(s - w) < 0.3 && document.body.classList.contains("flying") && !anyDialogOpen();
     nextCue.classList.toggle("show", showCue);
     if (showCue && nextCue.dataset.w !== String(w)) {
       nextCue.dataset.w = w;

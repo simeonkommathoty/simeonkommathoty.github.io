@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=8" />
+<link rel="stylesheet" href="style.css?v=11" />
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
 </script>
@@ -35,14 +35,15 @@
   </a>
   <nav class="jump">
     <a href="#ramp">Work</a>
+    <a href="#acm">Leadership</a>
     <a href="#athletics">Projects</a>
     <a href="#landing">Contact</a>
   </nav>
   <div class="route" aria-hidden="true">
-    <div class="legs"><span class="leg work">WORK</span><span class="leg proj">PROJECTS</span></div>
+    <div class="legs"><span class="leg work">WORK</span><span class="leg ldr">LEAD</span><span class="leg proj">PROJECTS</span></div>
     <div class="route-line"><i id="routeFill"></i></div>
     <div class="route-dots">
-      <span>T/O</span><span>WP1</span><span>WP2</span><span>WP3</span><span class="p">P1</span><span class="p">P2</span><span>LDG</span>
+      <span>T/O</span><span>WP1</span><span>WP2</span><span>WP3</span><span class="l">L1</span><span class="p">P1</span><span class="p">P2</span><span>LDG</span>
     </div>
   </div>
 </header>
@@ -64,7 +65,7 @@
   <span class="mouse" aria-hidden="true"><i></i></span>
   <span class="lt">
     <b><span class="desk">Scroll to take off</span><span class="touch">Swipe up to take off</span></b>
-    <small>6 stops · 3 jobs · 2 projects · about 1 min</small>
+    <small>7 stops · 3 jobs · 1 leadership role · 2 projects</small>
     <span class="throttle" aria-hidden="true"><i></i></span>
   </span>
   <span class="chev" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -82,7 +83,7 @@
     <div class="card hero">
       <p class="mono kicker">// flight log · Bowling Green, OH</p>
       <h1>Simeon<br />Kommathoty</h1>
-      <p class="lead">I build drone simulators, VR flight training, wetland data pipelines and applied AI tools at Bowling Green State University.</p>
+      <p class="lead">I build drone simulators, VR flight training, wetland data pipelines and applied AI tools at Bowling Green State University, and lead its ACM student chapter.</p>
       <p class="mono meta">M.S. Data Science · BGSU · Dec 2026</p>
       <p class="mono next">Next stop <b>↓ WP1</b> · a drone-inspection simulator, 1 scroll away</p>
     </div>
@@ -131,8 +132,23 @@
     </div>
   </section>
 
+  <!-- ===================== LEADERSHIP ===================== -->
+  <section id="acm" class="panel left">
+    <div class="card ldr">
+      <p class="mono kicker"><b>L1</b> · Leadership · Sep 2025 — Present</p>
+      <h2>President, ACM Student Chapter</h2>
+      <p class="org">Association for Computing Machinery · BGSU</p>
+      <ul>
+        <li>Lead an <b>executive team of 6–8 members</b>: plan initiatives, delegate work, and coordinate faculty and guest speakers.</li>
+        <li>Planned and ran <b>5+ academic and technical events</b> with <b>50+ attendees</b> each.</li>
+        <li>Grew participation by <b>30%</b> through targeted outreach.</li>
+      </ul>
+      <div class="tags mono"><span>Leadership</span><span>Event planning</span><span>Outreach</span><span>Team management</span></div>
+    </div>
+  </section>
+
   <!-- ===================== LEG 2 · PROJECTS ===================== -->
-  <section id="athletics" class="panel left">
+  <section id="athletics" class="panel right">
     <div class="card project">
       <p class="mono kicker"><b>P1</b> · Project · Fall 2026</p>
       <h2>Applied AI Tools for BGSU Athletics</h2>
@@ -150,7 +166,7 @@
     </div>
   </section>
 
-  <section id="energy" class="panel right">
+  <section id="energy" class="panel left">
     <div class="card project">
       <p class="mono kicker"><b>P2</b> · Project · 2026</p>
       <h2>Appliances Energy Prediction</h2>
@@ -243,6 +259,6 @@
   </div>
 </dialog>
 
-<script type="module" src="main.js?v=8"></script>
+<script type="module" src="main.js?v=11"></script>
 </body>
 </html>
