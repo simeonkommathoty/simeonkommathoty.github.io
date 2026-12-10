@@ -1025,11 +1025,11 @@ if (!reduced && !snap) {
     lastInteract = performance.now() - 1500; // keep nudging every ~4s while they stay idle
   }, 4000);
 }
-launch.addEventListener("click", (e) => {
+[launch, document.getElementById("bigScroll")].forEach((el) => el.addEventListener("click", (e) => {
   e.preventDefault();
   const r = document.getElementById("ramp");
   scrollTo({ top: r.offsetTop + r.offsetHeight / 2 - innerHeight / 2, behavior: reduced ? "auto" : "smooth" });
-});
+}));
 
 /* ---------- reveal cards ---------- */
 const io = new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting && en.target.classList.add("in")), { threshold: 0.3 });
