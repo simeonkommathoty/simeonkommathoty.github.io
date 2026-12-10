@@ -402,3 +402,9 @@ body.flying .big-scroll { opacity: 0; visibility: hidden; transform: translate(-
   .hud { display: none; }
   .panel, .panel.left, .panel.right, .panel.center { padding-bottom: 68px; }
 }
+
+/* ---------- v16: phones — one instruction only: the big SCROLL DOWN ---------- */
+@media (max-width: 820px) {
+  .launch { display: none; }
+  .big-scroll { bottom: 28px; }
+}
