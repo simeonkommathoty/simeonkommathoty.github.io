@@ -845,7 +845,7 @@ addEventListener("pointermove", (e) => mouse.set((e.clientX / innerWidth) * 2 - 
 const clock = new THREE.Clock();
 const P = new THREE.Vector3(), T = new THREE.Vector3(), prevP = new THREE.Vector3(), camTarget = new THREE.Vector3(), look = new THREE.Vector3(), off = new THREE.Vector3();
 const tmp = new THREE.Color();
-let camInit = false, speedS = 0, flash = 0, nextFlash = 3, shift = SHIFT[0], shiftY = 0, frameN = 0;
+let nudgeAt = -99, camInit = false, speedS = 0, flash = 0, nextFlash = 3, shift = SHIFT[0], shiftY = 0, frameN = 0;
 const hudEl = document.querySelector(".hud"), clickHint = document.getElementById("clickHint");
 const hud = { mode: document.getElementById("hMode"), alt: document.getElementById("hAlt"), spd: document.getElementById("hSpd"), hdg: document.getElementById("hHdg"), bat: document.getElementById("hBat"), wpt: document.getElementById("hWpt") };
 const routeFill = document.getElementById("routeFill"), routeDots = [...document.querySelectorAll(".route-dots span")];
@@ -864,14 +864,17 @@ function frame() {
   // drone along path
   const u = uFromS(s);
   path.getPointAt(u, P); path.getTangentAt(u, T);
-  const spin = clamp(s * 8 + 0.15, 0.15, 1);
+  const spin = clamp(s * 8 + 0.15 + (t - nudgeAt < 1.4 ? 0.85 : 0), 0.15, 1);
   const hoverAmt = 1 - clamp(Math.abs(u - STOPS[0]) * 80, 0, 1) * 0 ; // always allowed to bob except on pad
   const onPad = u < 0.004 || u > 0.996;
   const bob = onPad ? 0 : Math.sin(t * 2.1) * 0.12 * hoverAmt;
   const vel = P.distanceTo(prevP) / Math.max(dt, 1e-3);
   speedS = lerp(speedS, vel, 0.1);
   prevP.copy(P);
-  drone.position.set(P.x, P.y + bob, P.z);
+  // idle nudge: the drone "revs" and hops on the pad to say "ready, scroll me"
+  const hopK = clamp((t - nudgeAt) / 1.1, 0, 1);
+  const hop = s < 0.05 && hopK < 1 ? Math.sin(hopK * Math.PI) * 0.55 : 0;
+  drone.position.set(P.x, P.y + bob + hop, P.z);
   const yaw = Math.atan2(-T.z, T.x);
   drone.rotation.y = yaw;
   drone.rotation.z = -clamp(speedS * 0.012, 0, 0.35) + Math.sin(t * 1.3) * 0.02 * (onPad ? 0 : 1);
@@ -999,6 +1002,33 @@ addEventListener("resize", () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   readScroll();
+});
+
+/* ---------- scroll affordance on the first screen ---------- */
+// Feedback: the throttle bar fills as soon as the visitor starts scrolling.
+// Nudge: if they sit at the top without scrolling, the button bounces and the drone hops.
+const launch = document.getElementById("launch");
+let lastInteract = performance.now();
+function onFirstScreen() {
+  const p = clamp(scrollY / (innerHeight * 0.45), 0, 1);
+  launch.style.setProperty("--p", p.toFixed(3));
+  document.body.classList.toggle("flying", scrollY > innerHeight * 0.35 || atParam !== null);
+}
+addEventListener("scroll", () => { lastInteract = performance.now(); onFirstScreen(); }, { passive: true });
+onFirstScreen();
+if (!reduced && !snap) {
+  setInterval(() => {
+    if (document.body.classList.contains("flying")) return;
+    if (performance.now() - lastInteract < 3500) return;
+    launch.classList.remove("nudge"); void launch.offsetWidth; launch.classList.add("nudge");
+    nudgeAt = clock.elapsedTime;
+    lastInteract = performance.now() - 1500; // keep nudging every ~4s while they stay idle
+  }, 4000);
+}
+launch.addEventListener("click", (e) => {
+  e.preventDefault();
+  const r = document.getElementById("ramp");
+  scrollTo({ top: r.offsetTop + r.offsetHeight / 2 - innerHeight / 2, behavior: reduced ? "auto" : "smooth" });
 });
 
 /* ---------- reveal cards ---------- */
