@@ -482,3 +482,7 @@ body.flying::before, body.plain::before { opacity: 0; }
 /* the menu and route bar stay readable over bright daytime stops */
 .topbar { background: linear-gradient(rgba(8, 11, 18, .72), rgba(8, 11, 18, 0)); padding-bottom: 28px; }
 .jump a { color: #d3d8e2; }
+
+/* iPhone Safari counts 100vh as if its toolbars were hidden, which pushed the bottom of each card
+   under the toolbar. Size each stop to the visible screen instead (svh), where supported. */
+.panel { min-height: 100svh; }
