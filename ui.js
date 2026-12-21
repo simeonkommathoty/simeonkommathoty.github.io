@@ -36,7 +36,7 @@ if (params.has("plain") || !hasWebGL()) {
 } else {
   // Never let the loader hide the content for long, even on a slow connection.
   const loaderTimeout = setTimeout(() => loader?.classList.add("done"), 6000);
-  import("./main.js?v=16")
+  import("./main.js?v=17")
     .then(() => clearTimeout(loaderTimeout))
     .catch((err) => {
       console.warn("3D scene unavailable, showing the plain page instead.", err);
