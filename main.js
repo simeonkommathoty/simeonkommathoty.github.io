@@ -1283,8 +1283,9 @@ function frame() {
   sky.position.copy(camera.position);
   stars.position.copy(camera.position);
   const wantShift = mobile() ? 0 : lerp(SHIFT[i], SHIFT[i + 1], e);
+  // phones: on the first screen the hero text sits at the top, so frame the drone low, between the hero and the take-off button
   shift = snap ? wantShift : lerp(shift, wantShift, 0.15);
-  shiftY = lerp(shiftY, mobile() ? lerp(i === 0 ? -0.04 : 0.13, 0.13, e) : lerp(SHIFTY[i], SHIFTY[i + 1], e), snap ? 1 : 0.15);
+  shiftY = lerp(shiftY, mobile() ? lerp(i === 0 ? -0.22 : 0.13, 0.13, e) : lerp(SHIFTY[i], SHIFTY[i + 1], e), snap ? 1 : 0.15);
   camera.setViewOffset(innerWidth, innerHeight, shift * innerWidth, shiftY * innerHeight, innerWidth, innerHeight);
 
   // HUD
