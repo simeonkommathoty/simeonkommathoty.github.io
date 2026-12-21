@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-body { background: #0b0f17; color: var(--fg); font-family: "Space Grotesk", system-ui, sans-serif; overflow-x: hidden; }
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: #0b0f17; color: var(--fg); font-family: "Space Grotesk", system-ui, sans-serif; overflow-x: hidden; }
 .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
 
@@ -468,3 +468,17 @@ dialog.case.city .stats b { color: var(--mint); }
 .city-link:hover { background: rgba(125,255,176,.18); transform: translateY(-1px); }
 .city-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (max-width: 820px) { .city-link { margin-top: 12px; font-size: 12.5px; padding: 7px 12px 7px 7px; } }
+
+/* ---------- v24: readable first screen ---------- */
+/* A soft shade over the top of the scene behind the hero text and route bar; it fades once the flight starts. */
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 75vh; z-index: 1; pointer-events: none;
+  background: linear-gradient(rgba(8, 11, 18, .62), rgba(8, 11, 18, .38) 45%, transparent);
+  transition: opacity .6s ease;
+}
+body.flying::before, body.plain::before { opacity: 0; }
+.card.hero .lead { color: #f2f4f8; }
+.card.hero .meta { opacity: .9; }
+/* the menu and route bar stay readable over bright daytime stops */
+.topbar { background: linear-gradient(rgba(8, 11, 18, .72), rgba(8, 11, 18, 0)); padding-bottom: 28px; }
+.jump a { color: #d3d8e2; }
