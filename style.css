@@ -199,8 +199,6 @@ dialog.case .btn { background: var(--cyan); }
 .launch .lt { display: flex; flex-direction: column; gap: 3px; min-width: 230px; }
 .launch b { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
 .launch small { font-size: 11px; color: var(--dim); letter-spacing: .04em; }
-.launch .touch { display: none; }
-@media (hover: none) { .launch .touch { display: inline; } .launch .desk { display: none; } }
 .throttle { height: 3px; border-radius: 3px; background: rgba(255,255,255,.15); margin-top: 6px; overflow: hidden; }
 .throttle i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 
@@ -408,3 +406,79 @@ body.flying .big-scroll { opacity: 0; visibility: hidden; transform: translate(-
   .launch { display: none; }
   .big-scroll { bottom: 28px; }
 }
+
+/* ---------- v17: skip link, contact links, post-flight debrief ---------- */
+.skip {
+  position: fixed; top: 10px; left: 10px; z-index: 60; padding: 10px 16px; border-radius: 999px;
+  background: #fff; color: #111; font-size: 13px; text-decoration: none; transform: translateY(-160%);
+}
+.skip:focus { transform: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:focus-visible, .jump a:focus-visible, .more-below a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.links { flex-wrap: wrap; }
+.email { margin-top: 18px; font-size: 14px; }
+.email a { color: var(--fg); text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 4px; }
+.email a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.email a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.more-below { margin-top: 22px; font-size: 12px; }
+.more-below a { color: var(--dim); text-decoration: none; }
+.more-below a:hover { color: #fff; }
+
+.hud { transition: opacity .4s; }
+body.debriefing .hud { opacity: 0; }
+.debrief { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 18vh 6vw 10vh; }
+.debrief h2 { font-size: clamp(30px, 3.6vw, 48px); text-shadow: 0 2px 24px rgba(0,0,0,.45); }
+.debrief > .lead { max-width: 720px; }
+.debrief-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+.dcard {
+  padding: 26px 28px; border-radius: 20px; background: var(--card);
+  backdrop-filter: blur(14px) saturate(1.2); border: 1px solid rgba(255,255,255,.12);
+}
+.dcard h3 { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 500; margin-top: 22px; }
+.dcard h3:first-child { margin-top: 0; }
+.dcard .tags { margin-top: 10px; }
+.dcard .tags span { color: #d3d8e2; }
+.dcard ul { margin-top: 10px; gap: 8px; }
+.dcard li { position: relative; padding-left: 20px; line-height: 1.5; color: #d3d8e2; font-size: 15px; }
+.dcard li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 2px; background: var(--accent); }
+.dcard li b { color: #fff; font-weight: 500; }
+@media (max-width: 820px) {
+  .debrief { padding: 12vh 4vw 6vh; }
+  .debrief-grid { grid-template-columns: 1fr; }
+  .dcard { padding: 20px; }
+  .jump { gap: 12px; }
+}
+
+/* ---------- v19: hangar projects, off-duty card ---------- */
+.debrief-sub { margin-top: 56px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); font-weight: 500; }
+.debrief-sub + .debrief-grid { margin-top: 18px; }
+.debrief-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dcard h4 { font-size: 21px; line-height: 1.15; letter-spacing: -.01em; margin-top: 6px; }
+.dcard > p:not(.dkicker) { margin-top: 12px; color: #d3d8e2; line-height: 1.55; font-size: 15px; }
+.dkicker { font-size: 11px; letter-spacing: .08em; color: var(--dim); }
+.debrief-grid.three .dcard { border-color: rgba(111,227,255,.22); }
+.offduty { margin-top: 18px; }
+.offduty h3 { color: var(--gold); }
+.offduty li::before { background: var(--gold); }
+.offduty .btn { display: inline-block; margin-top: 22px; font-size: 14px; padding: 12px 22px; }
+.foot a { color: inherit; }
+.foot a:hover { color: #fff; }
+@media (max-width: 1000px) { .debrief-grid.three { grid-template-columns: 1fr; } }
+
+/* ---------- v19: plain mode (no 3D): ?plain, no WebGL, or the scene failed to load ---------- */
+body.plain { background: #0b0f17 radial-gradient(ellipse 120% 60% at top, #1b2447, transparent) no-repeat; }
+/* where page content scrolls under the top bar, give the bar a backing so text doesn't collide */
+body.plain .topbar, body.debriefing .topbar {
+  background: linear-gradient(rgba(11,15,23,.92), rgba(11,15,23,.72)); backdrop-filter: blur(10px);
+}
+body.plain #scene, body.plain .hud, body.plain .route, body.plain .launch, body.plain .big-scroll,
+body.plain .next-cue, body.plain .click-hint, body.plain .more { display: none; }
+body.plain .panel, body.plain .panel.left, body.plain .panel.right, body.plain .panel.center {
+  min-height: 0; justify-content: center; align-items: flex-start; padding: 6vh 6vw;
+}
+body.plain #takeoff { padding-top: 16vh; }
+body.plain .card { max-width: 720px; width: 100%; opacity: 1; transform: none; }
+body.plain .card.hero h1 { font-size: clamp(44px, 7vw, 96px); }
+body.plain .card:not(.hero) ul, body.plain .card:not(.hero) .tags { display: flex; }
+body.plain .card:not(.hero) ul { display: grid; }
+body.plain .card.hero .next { display: none; }
+body.plain .foot { padding-bottom: 40px; }
