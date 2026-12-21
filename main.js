@@ -1359,8 +1359,8 @@ if (!reduced && !snap) {
     lastInteract = performance.now() - 1500; // keep nudging every ~4s while they stay idle
   }, 4000);
 }
-[launch, document.getElementById("bigScroll")].forEach((el) => el.addEventListener("click", (e) => {
+launch.addEventListener("click", (e) => {
   e.preventDefault();
   const r = document.getElementById("ramp");
   scrollTo({ top: r.offsetTop + r.offsetHeight / 2 - innerHeight / 2, behavior: reduced ? "auto" : "smooth" });
-}));
+});
