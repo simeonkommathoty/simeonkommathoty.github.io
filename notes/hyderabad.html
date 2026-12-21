@@ -3,77 +3,153 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Centralised decentralisation: a transit vision for Hyderabad · Simeon Kommathoty</title>
-<meta name="description" content="Simeon Kommathoty's notes on a transit vision for Hyderabad: many strong hubs tied together by one integrated network." />
+<title>Centralised decentralisation: how Hyderabad could move · Simeon Kommathoty</title>
+<meta name="description" content="Simeon Kommathoty's systems view of Hyderabad: many strong hubs tied together by one integrated network of bus, metro, MMTS and rail, plus water, streets and the region." />
 <link rel="canonical" href="https://simeonkommathoty.github.io/notes/hyderabad.html" />
 <meta property="og:type" content="article" />
-<meta property="og:title" content="Centralised decentralisation: a transit vision for Hyderabad" />
-<meta property="og:description" content="Many strong hubs, one integrated network. Notes by Simeon Kommathoty." />
+<meta property="og:url" content="https://simeonkommathoty.github.io/notes/hyderabad.html" />
+<meta property="og:title" content="Centralised decentralisation: how Hyderabad could move" />
+<meta property="og:description" content="Many strong hubs, one integrated network. A systems view of Hyderabad by Simeon Kommathoty." />
 <meta property="og:image" content="https://simeonkommathoty.github.io/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="notes.css?v=1" />
+<link rel="stylesheet" href="notes.css?v=2" />
 </head>
 <body>
 <header class="bar mono">
-  <a href="../">← SK/flight-log</a>
-  <span>notes · ideas, not plans</span>
+  <a href="../#city">← SK/flight-log · V1</a>
+  <span>notes · a systems view</span>
 </header>
 
 <main>
   <article>
-    <p class="mono kicker"><b>NOTES</b> · Cities &amp; transit</p>
-    <h1>Centralised decentralisation: a transit vision for Hyderabad</h1>
-    <p class="lead">Many strong hubs, tied together by one integrated network. These are my personal ideas for the city I know best: a starting point I'd like to simulate one day, not a finished plan.</p>
+    <p class="mono kicker"><b>V1</b> · Cities &amp; transit · essay</p>
+    <h1>Centralised decentralisation</h1>
+    <p class="lead">How Hyderabad could move. Many strong hubs, tied together by one network that people can trust.</p>
+
+    <p>I've read cities as networks for as long as I can remember. As a kid I read Indian Railways timetable books while other kids read storybooks. Now, whenever I walk through Newark Penn, NYC Penn with the Long Island Rail Road, or ride Chicago's CTA, I think of Hyderabad and how much better it could work. These are my notes on why, and what I'd change.</p>
 
     <blockquote>
       <p>“A city is good only if people feel confident living at the boundaries.”</p>
     </blockquote>
 
-    <h2>The core idea</h2>
-    <p>Most cities grow around one centre, and everyone pays for it in travel time. I'd rather have <b>several strong hubs</b>, each a real place to live and work, all joined by <b>one network</b> that behaves like a single system.</p>
+    <figure class="map">
+      <svg viewBox="0 0 720 460" role="img" aria-labelledby="map-title map-desc">
+        <title id="map-title">Schematic of the proposed Hyderabad network</title>
+        <desc id="map-desc">Five hubs: Secunderabad in the centre, Lingampally to the west, LB Nagar and Nagole to the east, and hubs to the north and south. A rail loop joins the four outer hubs. An express metro runs west to east through Secunderabad, a second metro line runs north to south, and a 24x7 link runs from Secunderabad to the airport. The Musi river crosses the city from west to east, and Durgam Cheruvu lake sits near the west hub.</desc>
+        <g transform="translate(40 18)">
+          <!-- water -->
+          <path class="river" d="M-30 285 C 90 270, 150 300, 230 275 S 380 255, 450 280 S 580 300, 660 280" />
+          <circle class="lake" cx="210" cy="140" r="16" />
+          <!-- network -->
+          <path class="rail" d="M110 195 C 150 90, 250 60, 320 60 C 400 60, 500 110, 530 210 C 505 320, 400 365, 310 365 C 210 365, 120 300, 110 195 Z" />
+          <path class="metro express" d="M110 195 L 320 205 L 530 210" />
+          <path class="metro ns" d="M320 60 L 320 205 L 310 365" />
+          <path class="airport" d="M320 205 C 280 280, 200 340, 130 400" />
+          <!-- hubs -->
+          <g class="hub big"><circle cx="320" cy="205" r="15" /></g>
+          <g class="hub"><circle cx="110" cy="195" r="10" /><circle cx="530" cy="210" r="10" /><circle cx="320" cy="60" r="10" /><circle cx="310" cy="365" r="10" /></g>
+          <rect class="apt" x="116" y="392" width="28" height="16" rx="3" />
+          <!-- labels -->
+          <g class="lbl">
+            <text x="338" y="172">Secunderabad</text>
+            <text x="338" y="188" class="sub">bus · metro · MMTS · rail</text>
+            <text x="94" y="192" text-anchor="end">Lingampally</text>
+            <text x="94" y="208" text-anchor="end" class="sub">west · HITEC City</text>
+            <text x="546" y="207">LB Nagar–Nagole</text>
+            <text x="546" y="223" class="sub">east</text>
+            <text x="338" y="52">North hub</text>
+            <text x="328" y="392">South hub</text>
+            <text x="152" y="405" class="sub">Airport · 24x7</text>
+            <text x="210" y="174" text-anchor="middle" class="sub">Durgam Cheruvu</text>
+            <text x="610" y="314" text-anchor="middle" class="sub">Musi</text>
+          </g>
+        </g>
+        <g class="key">
+          <line x1="20" y1="20" x2="44" y2="20" class="metro express" /><text x="52" y="24">express metro</text>
+          <line x1="20" y1="40" x2="44" y2="40" class="metro ns" /><text x="52" y="44">metro</text>
+          <line x1="20" y1="60" x2="44" y2="60" class="rail" /><text x="52" y="64">rail loop (MMTS + intercity)</text>
+          <line x1="20" y1="80" x2="44" y2="80" class="airport" /><text x="52" y="84">airport link</text>
+        </g>
+      </svg>
+      <figcaption class="mono">Schematic, not to scale. The same network flies under the drone at stop V1.</figcaption>
+    </figure>
+
+    <h2>What I see today</h2>
     <ul>
-      <li><b>Secunderabad</b> as the central hub.</li>
-      <li><b>Lingampally</b> in the west.</li>
+      <li><b>The metro hasn't grown where people travel most.</b> The routes themselves aren't the problem, but the west needs a lot of help and isn't getting it.</li>
+      <li><b>There's no round-the-clock public link to the airport.</b> Even if night ridership is low, it's public transport for the people.</li>
+      <li><b>Buses don't connect properly to the metro or MMTS.</b> Many stops aren't real bus stops, route maps aren't fixed, and only daily riders know where a bus goes.</li>
+      <li><b>Secunderabad, the old lifeline, has become a side hub.</b> The metro there is split into Secunderabad West, Secunderabad East and Parade Ground. The bus stops are scattered: Rathifile has the 1, 2, 107V and 86J/K, another stop has the 49M and 5K, another has the 219, and near Secunderabad East you find the 16A, 37 and 38X. Parking could have been planned better.</li>
+      <li><b>The west lacks terminals.</b> Raidurg, the start of west Hyderabad, isn't a terminal station, and Gachibowli has no bus depot.</li>
+      <li><b>The east and north are underserved.</b> LB Nagar and Nagole need to be joined up. In the north, the RK Puram flyover is a mess, and around ECIL there are lots of people, small roads and almost no transport.</li>
+      <li><b>The streets fight you.</b> Potholes, rough driving, awkward flyover layouts and weak traffic management.</li>
+      <li><b>Water is running out.</b> Manjeera has dried up, tankers fill the gap, the Musi is forgotten, and Durgam Cheruvu, once the best lake in the city, needs help.</li>
+      <li><b>The city grows up because it can't grow out.</b> High-rises pile up where transport works, so Hyderabad isn't growing horizontally.</li>
+    </ul>
+
+    <h2>The idea: many hubs, one network</h2>
+    <p>Most cities grow around one centre, and everyone pays for it in travel time. I'd rather have <b>several strong hubs</b>, each a real place to live and work, all joined by <b>one network</b> that behaves like a single system. I call it centralised decentralisation.</p>
+    <ul>
+      <li><b>Secunderabad</b> at the centre.</li>
+      <li><b>Lingampally</b> in the west, where trains, buses and the new metro can meet. Gachibowli, HITEC City and Mindspace deserve at least proper shuttles.</li>
       <li><b>LB Nagar–Nagole</b> in the east.</li>
       <li>Matching <b>north and south</b> hubs to complete the ring.</li>
     </ul>
+    <p>When every hub is well connected, businesses don't have to crowd into one district, and rents and property prices even out across the city. New Jersey works as residential New York because the trains make it work. Bengaluru got parts of this right.</p>
 
-    <h2>One roof at Secunderabad</h2>
-    <p>Like Newark Penn, Secunderabad would bring <b>bus, metro, MMTS and intercity rail under one roof</b>, with a direct link to the airport. Changing modes should take minutes, not a separate trip.</p>
+    <h2>Secunderabad as Newark Penn</h2>
+    <p>Newark Penn puts trains, buses and the airport link under one roof. Secunderabad's renovation is the chance to do the same: <b>bus, metro, MMTS and intercity rail in one place</b>, easy interchanges between Secunderabad East and West, and a direct link to the airport. Changing modes should take minutes, not a separate trip.</p>
 
-    <h2>Moving people</h2>
+    <h2>A network people trust</h2>
     <ul>
-      <li><b>Live tracking for every bus and train</b>, with occupancy, all synced on one map.</li>
-      <li><b>Proper maps at every bus stand</b>, so nobody has to guess.</li>
-      <li><b>Express metro services</b>, for example Raidurg → Ameerpet → Nagole.</li>
-      <li>A <b>24x7 airport transit link</b>.</li>
-      <li><b>Shuttles in the IT belt</b> for the last mile.</li>
+      <li><b>Track everything.</b> Every bus and every train, with how many people are on board, all synced on one map.</li>
+      <li><b>Proper maps at every bus stand,</b> so nobody has to guess.</li>
+      <li><b>Feel safe.</b> Good RPF and Hyderabad police presence, so people trust the system at any hour.</li>
+      <li><b>Express metro services</b> at times, for example Raidurg → Ameerpet → Nagole.</li>
+      <li>A <b>24x7 airport link</b>.</li>
+      <li><b>Spread the peak.</b> Variable office timings for different people would fill the metro's quiet hours.</li>
+      <li><b>Make transit the easy choice:</b> parking buildings at transit zones, walkable streets, open and common spaces, and clean washrooms.</li>
     </ul>
+
+    <h2>Rules of the road</h2>
+    <p>Road rules should be stricter, with fines and challans backed by video evidence. People should understand that good driving is stress-free and makes traffic easier to manage. (That's why I like Dr. Driving: the point is driving well, not fast.)</p>
     <blockquote>
       <p>“A person without a driving licence shouldn't be choked.”</p>
     </blockquote>
 
     <h2>Places worth arriving at</h2>
     <ul>
-      <li>A <b>car-free zone around Charminar</b>.</li>
-      <li>A <b>Times Square-style Knowledge City</b>.</li>
-      <li>A <b>restored Musi River</b>, the way the Chicago River became a place people want to be, and a restored <b>Durgam Cheruvu</b>.</li>
+      <li><b>Charminar as an open mall.</b> The roads are too small for anything else: no cars, only ambulances, maintained like a mall. Add the planned metro; the buses are already there.</li>
+      <li><b>Knowledge City as Hyderabad's Times Square.</b></li>
+      <li><b>Use the venues we have.</b> New venues like Big Bull and the Kondapur Quake Arena are good but underused, and the big events have stopped coming. Events deserve more thought.</li>
+      <li><b>Food.</b> The food scene keeps getting more creative. Basic kitchen cleanliness would lift the whole city.</li>
     </ul>
 
     <h2>Water</h2>
-    <p>This connects to my wetland research: lakes and wetlands work as <b>sponges</b>.</p>
+    <p>This is where my wetland research comes in. Wetlands and lakes work as <b>sponges</b>: they hold water and nutrients that would otherwise run off.</p>
     <ul>
-      <li><b>Rainwater harvesting</b> everywhere.</li>
-      <li><b>Lakes protected and used as sponges</b>, not filled in.</li>
-      <li><b>Better waste management</b>, so the water stays worth saving.</li>
+      <li><b>Restore the Musi</b> the way the Chicago River and the Hudson became places people want to be.</li>
+      <li><b>Bring back Durgam Cheruvu.</b></li>
+      <li><b>Rainwater harvesting everywhere</b>, and lakes protected as sponges, not filled in.</li>
+      <li><b>Better waste management</b> than the Jawahar Nagar dump yard, so the water stays worth saving.</li>
     </ul>
 
-    <h2>What I'd like to do next</h2>
-    <p>Ideas are cheap and simulations are honest. The next step is to model one of these proposals, such as the express metro or the Secunderabad hub, in a traffic simulator (<span class="mono">SUMO</span> or <span class="mono">MATSim</span>) or in Unity/three.js, and show the result on a map with <span class="mono">kepler.gl</span> or <span class="mono">deck.gl</span>.</p>
+    <h2>Beyond the city</h2>
+    <p>Hyderabad should connect to its region the way a good hub connects to its spokes. A <b>high-speed line from Hyderabad to Vijayawada and Chirala</b>, with an express in around four hours, would bring the sea closer to Hyderabad and link Amaravati too. Faster tracks would also make Vande Bharat trains a real alternative to expensive domestic flights.</p>
+    <p>Other cities show both sides. Delhi has a decent metro and airport line. Mumbai has the local trains and the useful Aqua Line, but the move from BOM to the new Navi Mumbai airport is hard on travellers. Bengaluru got a new metro but still has to fix its traffic. Mumbai already has the ingredients of a Chicago–New York mix.</p>
 
-    <p class="back"><a class="btn" href="../#debrief">← Back to the flight log</a></p>
+    <h2>Money and people need to flow</h2>
+    <p>A city should never “fill up”. It should keep expanding, vertically and horizontally, with green spaces and natural landforms given real thought. When people and money flow freely, wages rise, the city becomes a place people want to be, citizens are happier and governance improves. If more Indians invested through good, Chicago-style funds, that flow would reach the whole nation.</p>
+
+    <h2>What I'll do next</h2>
+    <p>Ideas are cheap and simulations are honest. My next step is to model one proposal, such as the express metro or the Secunderabad interchange, in a traffic simulator (<span class="mono">SUMO</span> or <span class="mono">MATSim</span>) or in Unity or three.js, and show the result on a map with <span class="mono">kepler.gl</span> or <span class="mono">deck.gl</span>. That's how I like to teach: the visual should fit the data.</p>
+
+    <p class="note mono">Personal observations and ideas. Not affiliated with any government body or agency.</p>
+
+    <p class="back"><a class="btn" href="../#city">← Back to the flight log</a></p>
   </article>
 </main>
 

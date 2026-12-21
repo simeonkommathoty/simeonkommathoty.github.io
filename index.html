@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Simeon Kommathoty — Flight Log</title>
-<meta name="description" content="Simeon Kommathoty — research assistant and M.S. Data Science student at Bowling Green State University. Drone simulation, VR flight training, wetland field research, applied AI and data science projects." />
+<meta name="description" content="Simeon Kommathoty — research assistant and M.S. Data Science student at Bowling Green State University. Drone simulation, VR flight training, wetland field research, applied AI, and a systems view of cities and transit." />
 <link rel="canonical" href="https://simeonkommathoty.github.io/" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://simeonkommathoty.github.io/" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=20" />
+<link rel="stylesheet" href="style.css?v=21" />
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
 </script>
@@ -48,14 +48,15 @@
     <a href="#ramp">Work</a>
     <a href="#acm">Leadership</a>
     <a href="#athletics">Projects</a>
+    <a href="#city">Cities</a>
     <a href="#landing">Contact</a>
     <a href="#debrief">Skills</a>
   </nav>
   <div class="route" aria-hidden="true">
-    <div class="legs"><span class="leg work">WORK</span><span class="leg ldr">LEAD</span><span class="leg proj">PROJECTS</span></div>
+    <div class="legs"><span class="leg work">WORK</span><span class="leg ldr">LEAD</span><span class="leg proj">PROJECTS</span><span class="leg city">CITY</span></div>
     <div class="route-line"><i id="routeFill"></i></div>
     <div class="route-dots">
-      <span>T/O</span><span>WP1</span><span>WP2</span><span>WP3</span><span class="l">L1</span><span class="p">P1</span><span class="p">P2</span><span>LDG</span>
+      <span>T/O</span><span>WP1</span><span>WP2</span><span>WP3</span><span class="l">L1</span><span class="p">P1</span><span class="p">P2</span><span class="v">V1</span><span>LDG</span>
     </div>
   </div>
 </header>
@@ -77,7 +78,7 @@
   <span class="mouse" aria-hidden="true"><i></i></span>
   <span class="lt">
     <b>Scroll to take off</b>
-    <small>7 stops · 3 jobs · 1 leadership role · 2 featured projects</small>
+    <small>8 stops · 3 jobs · leadership · 2 projects · a city vision</small>
     <span class="throttle" aria-hidden="true"><i></i></span>
   </span>
   <span class="chev" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -95,7 +96,7 @@
     <div class="card hero">
       <p class="mono kicker">// flight log · Bowling Green, OH</p>
       <h1>Simeon<br />Kommathoty</h1>
-      <p class="lead">An optimiser who builds systems people can understand and trust: drone simulators, VR flight training, wetland data pipelines and applied AI tools at Bowling Green State University.</p>
+      <p class="lead">An optimiser who thinks in networks. I build systems people can understand and trust: drone simulators, VR flight training, wetland data pipelines and applied AI tools at Bowling Green State University. And I think hard about how cities should move.</p>
       <p class="mono meta">M.S. Data Science · BGSU · Dec 2026 · ACM chapter president</p>
       <p class="mono next">Next stop <b>↓ WP1 · Project RAMP</b> · a drone-inspection simulator</p>
     </div>
@@ -194,6 +195,26 @@
     </div>
   </section>
 
+  <!-- ===================== V1 · CITY SYSTEMS ===================== -->
+  <section id="city" class="panel right">
+    <div class="card city">
+      <p class="mono kicker"><b>V1</b> · City systems · ongoing</p>
+      <h2>Centralised decentralisation</h2>
+      <p class="org">How I think about cities, with Hyderabad as the case</p>
+      <ul>
+        <li>I've read cities as networks since I was a kid reading <b>Indian Railways timetable books</b>. Newark Penn, NYC Penn and Chicago's CTA are my benchmarks.</li>
+        <li>My vision for Hyderabad: <b>several strong hubs</b> tied together by <b>one integrated network</b>, with <b>Secunderabad as its Newark Penn</b>.</li>
+        <li>Live tracking for every bus and train, an express metro, a 24x7 airport link, lakes that work as sponges, and streets that don't choke people without a driving licence.</li>
+        <li>Next: <b>simulate</b> one proposal (SUMO or MATSim) and map it with kepler.gl.</li>
+      </ul>
+      <div class="tags mono"><span>Networks</span><span>Transit</span><span>Urban water</span><span>Simulation</span></div>
+      <div class="actions">
+        <a class="btn" href="notes/hyderabad.html">Read the essay →</a>
+        <a class="btn ghost" href="#case-city" data-case="case-city" aria-haspopup="dialog">The idea in one minute</a>
+      </div>
+    </div>
+  </section>
+
   <section id="landing" class="panel center">
     <div class="card">
       <p class="mono kicker"><b>LDG</b> · Landing · contact</p>
@@ -286,13 +307,11 @@
   <article class="dcard offduty">
     <h3 class="mono">Off duty</h3>
     <ul>
-      <li>As a kid I read <b>Indian Railways timetable books</b> while others read storybooks.</li>
+      <li>I optimise everything: <b>grocery orders, price comparisons, deals, how my home is arranged, even my wardrobe</b>.</li>
       <li>Learned to fly at <b>GTA San Andreas's flight school</b>. Now I build real flight-training simulators.</li>
-      <li>Favourite Pokémon generation: <b>Gen 5</b>, Unova, the New York-inspired region with the Battle Subway.</li>
+      <li>Played Pokémon up to the Switch era. Favourite generation: <b>Gen 5</b>, Unova, the New York-inspired region with the Battle Subway.</li>
       <li>A <b>Dr. Driving</b> fan: the point is driving well, not fast.</li>
-      <li>I compare cities by their transit: NYC Penn, Newark Penn, Chicago's CTA.</li>
     </ul>
-    <a class="btn ghost" href="notes/hyderabad.html">Read my notes: a transit vision for Hyderabad →</a>
   </article>
 </section>
 
@@ -364,6 +383,32 @@
   </div>
 </dialog>
 
-<script type="module" src="ui.js?v=1"></script>
+<dialog id="case-city" class="case city" aria-labelledby="case-city-title">
+  <button class="close mono" aria-label="Close">esc ✕</button>
+  <p class="mono kicker"><b>V1</b> · The idea in one minute</p>
+  <h2 id="case-city-title">Centralised decentralisation</h2>
+  <div class="stats">
+    <div><b>5</b><span>strong hubs: Secunderabad, Lingampally, LB Nagar–Nagole, north and south</span></div>
+    <div><b>1</b><span>integrated network: bus, metro, MMTS and intercity rail as one system</span></div>
+    <div><b>24x7</b><span>airport link, because it's public transport for the people</span></div>
+  </div>
+  <div class="case-grid">
+    <div>
+      <h3 class="mono">What I see</h3>
+      <p>Hyderabad grows upwards because it can't move sideways. The metro hasn't grown where people travel most, the buses aren't linked to the metro or MMTS, routes live in daily riders' heads, and the city's water sources are drying up.</p>
+      <h3 class="mono">The fix is a network</h3>
+      <p>Many strong hubs instead of one overloaded centre, joined by one system people can trust: easy interchanges, proper maps at every stop, and every bus and train tracked live with occupancy, all on one map.</p>
+    </div>
+    <div>
+      <h3 class="mono">Why it matters</h3>
+      <p>When people can live confidently at the edges, rents and property prices even out, businesses can open anywhere, and the city keeps expanding instead of filling up. That's how a city grows wages and happier citizens.</p>
+      <h3 class="mono">What I'd do next</h3>
+      <p>Simulate one proposal, such as the express metro or the Secunderabad hub, and show the result on a map. Simulations are how I teach.</p>
+    </div>
+  </div>
+  <div class="actions"><a class="btn" href="notes/hyderabad.html">Read the full essay →</a></div>
+</dialog>
+
+<script type="module" src="ui.js?v=2"></script>
 </body>
 </html>
