@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simeon Kommathoty · Résumé</title>
+<meta name="description" content="Résumé of Simeon Kommathoty: M.S. Data Science at Bowling Green State University, drone simulation, VR flight training, wetland research and applied AI." />
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<!--
+  Source for resume.pdf. To rebuild the PDF after editing this page, see README.md.
+  The page is laid out for one US Letter sheet when printed.
+-->
+<style>
+  :root { --ink: #12161f; --dim: #555d6b; --accent: #e5641c; --rule: #d9dde4; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Space Grotesk", Helvetica, Arial, sans-serif; color: var(--ink); background: #eceff3; font-size: 9.7pt; line-height: 1.34; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .sheet { width: 8.5in; min-height: 11in; margin: 24px auto; padding: .42in .55in; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+  a { color: inherit; text-decoration: none; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+  h1 { font-size: 26pt; line-height: 1; letter-spacing: -.02em; }
+  .tagline { margin-top: 6px; color: var(--dim); max-width: 4.4in; }
+  .contact { text-align: right; font-size: 8.5pt; line-height: 1.55; }
+
+  h2 { font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 12px 0 5px; font-weight: 700; }
+  .item { margin-top: 7px; break-inside: avoid; }
+  .item:first-of-type { margin-top: 0; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .row b { font-weight: 700; }
+  .when { font-size: 8.5pt; color: var(--dim); white-space: nowrap; }
+  .org { color: var(--dim); }
+  ul { margin: 3px 0 0 14px; }
+  li { margin-top: 2px; }
+  li::marker { color: var(--accent); }
+  .skills { display: grid; grid-template-columns: 1.35in 1fr; gap: 3px 10px; }
+  .skills dt { font-weight: 700; }
+  .skills dd { color: var(--ink); }
+
+  .print { position: fixed; top: 16px; right: 16px; font: 700 13px "Space Grotesk", sans-serif; background: var(--accent); color: #111; border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+  @page { size: letter; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .sheet { margin: 0; box-shadow: none; min-height: 0; }
+    .print { display: none; }
+  }
+</style>
+</head>
+<body>
+<button class="print" onclick="print()">Print / save as PDF</button>
+<div class="sheet">
+  <header>
+    <div>
+      <h1>Simeon Kommathoty</h1>
+      <p class="tagline">Data scientist and simulation builder. I build systems people can understand and trust: drone simulators, VR flight training, wetland data pipelines and applied AI tools.</p>
+    </div>
+    <div class="contact mono">
+      <a href="mailto:simeonkommathoty@gmail.com">simeonkommathoty@gmail.com</a><br />
+      <a href="https://simeonkommathoty.github.io">simeonkommathoty.github.io</a><br />
+      <a href="https://www.linkedin.com/in/simeonkommathoty">linkedin.com/in/simeonkommathoty</a><br />
+      <a href="https://github.com/simeonkommathoty">github.com/simeonkommathoty</a><br />
+      Bowling Green, Ohio
+    </div>
+  </header>
+
+  <h2>Education</h2>
+  <div class="item">
+    <div class="row"><span><b>M.S. Data Science</b> · <span class="org">Bowling Green State University</span></span><span class="when">Dec 2026</span></div>
+  </div>
+
+  <h2>Experience</h2>
+  <div class="item">
+    <div class="row"><span><b>Graduate Research Assistant II</b> · <span class="org">Project RAMP, Department of Aviation, BGSU</span></span><span class="when">Aug 2026 – Present</span></div>
+    <ul>
+      <li>Develop a Unity/C# drone-inspection simulator on real-world geospatial terrain (Cesium, URP) for infrastructure inspection and UAV research.</li>
+      <li>Build and optimise the flight controller: 4-axis controls, Rigidbody physics, stabilisation, collision detection and camera systems.</li>
+      <li>Model a 3-span bridge environment with PBR materials and terrain integration, versioned in Git.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><span><b>Student Research Assistant</b> · <span class="org">Project VISTA, Aviation Research Lab, BGSU</span></span><span class="when">Apr 2026 – Aug 2026</span></div>
+    <ul>
+      <li>Built VR drone-training simulations for Meta Quest 3, including FAA Part 107 scenarios for emergencies, weather and airspace operations.</li>
+      <li>Integrated Spektrum flight controllers, the InterLink DX and Xbox controllers: stick travel, sensitivity and expo, dead zones and simulator mapping.</li>
+      <li>Analysed pilots' flight patterns and routes, and how they fly at different controller sensitivity levels.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><span><b>Environmental Field Research Assistant</b> · <span class="org">H2Ohio Wetland Monitoring Program, BGSU</span></span><span class="when">Sep 2025 – Present</span></div>
+    <ul>
+      <li>Sample water and soil across Ohio wetlands with field meters, and collect samples for chemical analysis that tracks eutrophication.</li>
+      <li>Clean, validate and analyse water-quality data in Python and R, with reproducible reports for researchers.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><span><b>President</b> · <span class="org">ACM Student Chapter, BGSU</span></span><span class="when">Sep 2025 – Present</span></div>
+    <ul>
+      <li>Lead an executive team of 6–8; planned and ran 5+ technical events with 50+ attendees each; grew participation by 30%.</li>
+    </ul>
+  </div>
+
+  <h2>Projects</h2>
+  <div class="item">
+    <div class="row"><span><b>Applied AI Tools for BGSU Athletics</b> · <span class="org">bgsusc.github.io/bgsu-athletics</span></span><span class="when">Fall 2026</span></div>
+    <ul>
+      <li>Rebuilt two single-file sports dashboards as modular Vite apps with 23 features, Supabase sign-in, a synthetic-data demo mode and no athlete data in the code.</li>
+      <li>GitHub Actions pipeline unit-tests and browser-tests every feature before each deploy.</li>
+      <li>Built two FERPA-compliant LLM assistants (donor letters; coach–player meeting notes), choosing each model for capability against speed.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><span><b>Appliances Energy Prediction</b> · <span class="org">R, ~20,000 smart-home sensor readings</span></span><span class="when">2026</span></div>
+    <ul>
+      <li>Led room-level baseline and lagged (10/30/60-min) regression for 8 rooms. The 60-minute lag was significant in 7 rooms, but the simpler baseline won in 6.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><span><b>Also built:</b> a decentralised cloud storage dApp <span class="org">(Ethereum, React, Django, FastAPI)</span> and an Arduino water-hardness meter <span class="org">(conductivity sensor)</span>.</span></div>
+  </div>
+
+  <h2>Skills</h2>
+  <dl class="skills">
+    <dt>Languages</dt><dd>Python, R, C#, JavaScript</dd>
+    <dt>Data &amp; modelling</dt><dd>Time series, regression and diagnostics, logistic models, linear programming, Excel Solver</dd>
+    <dt>Simulation &amp; 3D</dt><dd>Unity, URP, Cesium, three.js, Meta Quest 3 / VR</dd>
+    <dt>Web &amp; back end</dt><dd>React, Vite, Django, FastAPI, Supabase, GitHub Actions CI/CD, Git</dd>
+    <dt>Applied AI</dt><dd>LLM tooling, model selection (capability, speed, cost), FERPA-compliant assistants</dd>
+    <dt>Teaching</dt><dd>Tutored classes 10–12 and B.Tech subjects for several years; help peers in the M.S. program</dd>
+  </dl>
+</div>
+</body>
+</html>

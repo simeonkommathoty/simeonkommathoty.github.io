@@ -894,24 +894,8 @@ addEventListener("pointermove", (e) => {
 });
 addEventListener("click", (e) => { const m = pick(e); if (m) openCase(m.userData.caseId); });
 function anyDialogOpen() { return !!document.querySelector("dialog[open]"); }
-// Each case study has its own URL (#case-athletics, #case-energy) so it can be linked to directly.
-function openCase(id) {
-  const d = document.getElementById(id);
-  if (!d || d.open) return;
-  d.showModal();
-  history.replaceState(null, "", "#" + id);
-}
-document.querySelectorAll("[data-case]").forEach((b) => b.addEventListener("click", (e) => {
-  e.preventDefault();
-  openCase(b.dataset.case);
-}));
-document.querySelectorAll("dialog.case").forEach((d) => {
-  d.querySelector(".close").addEventListener("click", () => d.close());
-  d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); // backdrop
-  d.addEventListener("close", () => {
-    if (location.hash === "#" + d.id) history.replaceState(null, "", location.pathname + location.search);
-  });
-});
+// The dialogs belong to ui.js; ask it to open the case study for this hologram.
+function openCase(id) { dispatchEvent(new CustomEvent("opencase", { detail: id })); }
 
 /* ---------- drone ---------- */
 const drone = new THREE.Group();
@@ -1165,7 +1149,6 @@ cur = target;
 path.getPointAt(uFromS(cur), prevP);
 frame();
 if (!snap) requestAnimationFrame(() => setTimeout(() => document.getElementById("loader").classList.add("done"), 900));
-if (location.hash.startsWith("#case-")) openCase(location.hash.slice(1));
 
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
@@ -1200,31 +1183,3 @@ if (!reduced && !snap) {
   const r = document.getElementById("ramp");
   scrollTo({ top: r.offsetTop + r.offsetHeight / 2 - innerHeight / 2, behavior: reduced ? "auto" : "smooth" });
 }));
-
-// Home button: fly back to the takeoff pad from any stop
-document.getElementById("homeBtn").addEventListener("click", (e) => {
-  e.preventDefault();
-  document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-  scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-});
-
-/* ---------- phones: collapse card details so the scene stays visible ---------- */
-document.querySelectorAll("main .card:not(.hero)").forEach((card) => {
-  const list = card.querySelector("ul");
-  if (!list) return;
-  const btn = document.createElement("button");
-  btn.type = "button"; btn.className = "more mono"; btn.textContent = "Show details ▾";
-  btn.addEventListener("click", () => {
-    const open = card.classList.toggle("open");
-    btn.textContent = open ? "Hide details ▴" : "Show details ▾";
-  });
-  list.before(btn);
-});
-
-/* ---------- reveal cards ---------- */
-const io = new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting && en.target.classList.add("in")), { threshold: 0.3 });
-sections.forEach((s) => io.observe(s));
-// After landing, the flight readout is done: hide it so it doesn't cover the debrief.
-new IntersectionObserver(([en]) => document.body.classList.toggle("debriefing", en.isIntersecting), { rootMargin: "0px 0px -40% 0px" })
-  .observe(document.getElementById("debrief"));
-document.getElementById("yr").textContent = new Date().getFullYear();

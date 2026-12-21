@@ -10,11 +10,15 @@
 <meta property="og:url" content="https://simeonkommathoty.github.io/" />
 <meta property="og:title" content="Simeon Kommathoty — Flight Log" />
 <meta property="og:description" content="Drone simulators, VR flight training, wetland data pipelines and applied AI tools. M.S. Data Science, Bowling Green State University." />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://simeonkommathoty.github.io/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Simeon Kommathoty's flight-log portfolio: a drone on a helipad in a low-poly 3D world" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=18" />
+<link rel="stylesheet" href="style.css?v=20" />
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
 </script>
@@ -40,7 +44,7 @@
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Home</span>
   </a>
-  <nav class="jump">
+  <nav class="jump" aria-label="Sections">
     <a href="#ramp">Work</a>
     <a href="#acm">Leadership</a>
     <a href="#athletics">Projects</a>
@@ -73,7 +77,7 @@
   <span class="mouse" aria-hidden="true"><i></i></span>
   <span class="lt">
     <b>Scroll to take off</b>
-    <small>7 stops · 3 jobs · 1 leadership role · 2 projects</small>
+    <small>7 stops · 3 jobs · 1 leadership role · 2 featured projects</small>
     <span class="throttle" aria-hidden="true"><i></i></span>
   </span>
   <span class="chev" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -198,9 +202,10 @@
       <div class="links">
         <a class="btn" href="https://www.linkedin.com/in/simeonkommathoty" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a class="btn ghost" href="https://github.com/simeonkommathoty" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn ghost" href="resume.pdf" download="Simeon-Kommathoty-Resume.pdf">Résumé (PDF) ↓</a>
       </div>
       <p class="mono email"><a href="mailto:simeonkommathoty@gmail.com">simeonkommathoty@gmail.com</a></p>
-      <p class="mono more-below"><a href="#debrief">↓ Skills, education &amp; teaching</a></p>
+      <p class="mono more-below"><a href="#debrief">↓ More projects, skills &amp; teaching</a></p>
     </div>
   </section>
 </main>
@@ -208,8 +213,32 @@
 <!-- ===================== DEBRIEF (plain content after landing) ===================== -->
 <section id="debrief" class="debrief" aria-labelledby="debrief-title">
   <p class="mono kicker"><b>DEBRIEF</b> · after landing</p>
-  <h2 id="debrief-title">Skills, education &amp; teaching</h2>
+  <h2 id="debrief-title">More projects, skills &amp; teaching</h2>
   <p class="lead">I see the world as systems: transit, flight paths, water and software. I tune models, controllers and timetables, and I build simulations and maps that make complex things clear.</p>
+
+  <h3 class="mono debrief-sub" id="hangar">In the hangar · more projects</h3>
+  <div class="debrief-grid three">
+    <article class="dcard">
+      <p class="mono dkicker">Project VISTA · write-up in progress</p>
+      <h4>Drone flight-pattern analysis</h4>
+      <p>How do pilots actually fly in the VR simulator? I analysed the routes they took and how they moved, and how controller sensitivity and expo changed the way they handled the drone.</p>
+      <div class="tags mono"><span>Flight paths</span><span>Controller sensitivity</span><span>Unity</span></div>
+    </article>
+    <article class="dcard">
+      <p class="mono dkicker">Web3 · full stack</p>
+      <h4>Decentralised cloud storage dApp</h4>
+      <p>File storage on Ethereum instead of one company's servers, with a React front end and a Django and FastAPI back end.</p>
+      <div class="tags mono"><span>Ethereum</span><span>React</span><span>Django</span><span>FastAPI</span></div>
+    </article>
+    <article class="dcard">
+      <p class="mono dkicker">Origin story · hardware</p>
+      <h4>Arduino water-hardness meter</h4>
+      <p>A hobby meter built from an Arduino and a water conductivity sensor: the home-made version of the water sampling I now do in Ohio's wetlands.</p>
+      <div class="tags mono"><span>Arduino</span><span>Sensors</span><span>Water quality</span></div>
+    </article>
+  </div>
+
+  <h3 class="mono debrief-sub">Skills, education &amp; teaching</h3>
 
   <div class="debrief-grid">
     <article class="dcard">
@@ -253,9 +282,21 @@
       </ul>
     </article>
   </div>
+
+  <article class="dcard offduty">
+    <h3 class="mono">Off duty</h3>
+    <ul>
+      <li>As a kid I read <b>Indian Railways timetable books</b> while others read storybooks.</li>
+      <li>Learned to fly at <b>GTA San Andreas's flight school</b>. Now I build real flight-training simulators.</li>
+      <li>Favourite Pokémon generation: <b>Gen 5</b>, Unova, the New York-inspired region with the Battle Subway.</li>
+      <li>A <b>Dr. Driving</b> fan: the point is driving well, not fast.</li>
+      <li>I compare cities by their transit: NYC Penn, Newark Penn, Chicago's CTA.</li>
+    </ul>
+    <a class="btn ghost" href="notes/hyderabad.html">Read my notes: a transit vision for Hyderabad →</a>
+  </article>
 </section>
 
-<footer class="mono foot">© <span id="yr"></span> Simeon Kommathoty · world generated in code with three.js</footer>
+<footer class="mono foot">© <span id="yr"></span> Simeon Kommathoty · world generated in code with three.js · <a id="modeLink" href="?plain">View without 3D</a></footer>
 
 <!-- ===================== CASE STUDIES ===================== -->
 <dialog id="case-athletics" class="case" aria-labelledby="case-athletics-title">
@@ -323,6 +364,6 @@
   </div>
 </dialog>
 
-<script type="module" src="main.js?v=14"></script>
+<script type="module" src="ui.js?v=1"></script>
 </body>
 </html>

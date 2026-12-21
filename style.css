@@ -447,3 +447,38 @@ body.debriefing .hud { opacity: 0; }
   .dcard { padding: 20px; }
   .jump { gap: 12px; }
 }
+
+/* ---------- v19: hangar projects, off-duty card ---------- */
+.debrief-sub { margin-top: 56px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); font-weight: 500; }
+.debrief-sub + .debrief-grid { margin-top: 18px; }
+.debrief-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dcard h4 { font-size: 21px; line-height: 1.15; letter-spacing: -.01em; margin-top: 6px; }
+.dcard > p:not(.dkicker) { margin-top: 12px; color: #d3d8e2; line-height: 1.55; font-size: 15px; }
+.dkicker { font-size: 11px; letter-spacing: .08em; color: var(--dim); }
+.debrief-grid.three .dcard { border-color: rgba(111,227,255,.22); }
+.offduty { margin-top: 18px; }
+.offduty h3 { color: var(--gold); }
+.offduty li::before { background: var(--gold); }
+.offduty .btn { display: inline-block; margin-top: 22px; font-size: 14px; padding: 12px 22px; }
+.foot a { color: inherit; }
+.foot a:hover { color: #fff; }
+@media (max-width: 1000px) { .debrief-grid.three { grid-template-columns: 1fr; } }
+
+/* ---------- v19: plain mode (no 3D): ?plain, no WebGL, or the scene failed to load ---------- */
+body.plain { background: #0b0f17 radial-gradient(ellipse 120% 60% at top, #1b2447, transparent) no-repeat; }
+/* where page content scrolls under the top bar, give the bar a backing so text doesn't collide */
+body.plain .topbar, body.debriefing .topbar {
+  background: linear-gradient(rgba(11,15,23,.92), rgba(11,15,23,.72)); backdrop-filter: blur(10px);
+}
+body.plain #scene, body.plain .hud, body.plain .route, body.plain .launch, body.plain .big-scroll,
+body.plain .next-cue, body.plain .click-hint, body.plain .more { display: none; }
+body.plain .panel, body.plain .panel.left, body.plain .panel.right, body.plain .panel.center {
+  min-height: 0; justify-content: center; align-items: flex-start; padding: 6vh 6vw;
+}
+body.plain #takeoff { padding-top: 16vh; }
+body.plain .card { max-width: 720px; width: 100%; opacity: 1; transform: none; }
+body.plain .card.hero h1 { font-size: clamp(44px, 7vw, 96px); }
+body.plain .card:not(.hero) ul, body.plain .card:not(.hero) .tags { display: flex; }
+body.plain .card:not(.hero) ul { display: grid; }
+body.plain .card.hero .next { display: none; }
+body.plain .foot { padding-bottom: 40px; }
