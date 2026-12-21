@@ -482,3 +482,20 @@ body.plain .card:not(.hero) ul, body.plain .card:not(.hero) .tags { display: fle
 body.plain .card:not(.hero) ul { display: grid; }
 body.plain .card.hero .next { display: none; }
 body.plain .foot { padding-bottom: 40px; }
+
+/* ---------- v21: V1 city systems stop ---------- */
+:root { --mint: #7dffb0; }
+.legs { grid-template-columns: 4fr 1.1fr 2.1fr 1.1fr; }
+.leg.city { color: var(--mint); border-left: 1px solid rgba(255,255,255,.25); padding-left: 8px; }
+.route-dots span.v { color: rgba(125,255,176,.6); }
+.route-dots span.v.on { color: var(--mint); }
+.hud.city .mode b, .hud.city .wpt b { color: var(--mint); }
+.card.city { border-color: rgba(125,255,176,.3); box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 60px rgba(125,255,176,.1); }
+.card.city .kicker b, .card.city .org { color: var(--mint); }
+.card.city li::before { background: var(--mint); }
+.card.city .btn:not(.ghost) { background: var(--mint); color: #0b1a12; }
+.card.city .btn:not(.ghost):hover { box-shadow: 0 10px 30px rgba(125,255,176,.4); }
+dialog.case.city .kicker b, dialog.case.city h3 { color: var(--mint); }
+dialog.case.city li::before { background: var(--mint); }
+dialog.case.city .btn { background: var(--mint); color: #0b1a12; }
+dialog.case.city .stats b { color: var(--mint); }

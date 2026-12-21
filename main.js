@@ -38,7 +38,7 @@ function vnoise(x, y) {
 function fbm(x, y) { let a = 0.5, f = 1, s = 0; for (let i = 0; i < 4; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s; }
 
 /* ---------- world layout ---------- */
-const RIVER_X = 90, VISTA_X = 180, WET_X = 270, ACM = { x: 342, z: -12 }, STADIUM = { x: 455, z: -16 }, HOUSE = { x: 534, z: -3 }, PAD_END = 608;
+const RIVER_X = 90, VISTA_X = 180, WET_X = 270, ACM = { x: 342, z: -12 }, STADIUM = { x: 455, z: -16 }, HOUSE = { x: 534, z: -3 }, CITY = { x: 652, z: -12 }, PAD_END = 724;
 const riverCenter = (z) => RIVER_X + Math.sin(z * 0.05) * 6;
 
 function H(x, z) {
@@ -58,6 +58,7 @@ function H(x, z) {
   h = lerp(h, 0.6, smooth(1.25, 0.95, sd));
   h = lerp(h, 0.6, smooth(16, 9, Math.hypot(x - HOUSE.x, z - HOUSE.z)));
   h = lerp(h, 0.6, smooth(26, 17, Math.hypot(x - ACM.x, z - ACM.z))); // campus plaza
+  h = lerp(h, 0.6, smooth(34, 27, Math.hypot(x - CITY.x, z - CITY.z))); // city model
   // helipads
   for (const px of [0, PAD_END]) { const d = Math.hypot(x - px, z); h = lerp(h, 0.6, smooth(14, 6, d)); }
   return h;
@@ -65,7 +66,7 @@ function H(x, z) {
 
 /* ---------- sky ---------- */
 const skyU = { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() } };
-scene.add(new THREE.Mesh(
+const sky = new THREE.Mesh(
   new THREE.SphereGeometry(600, 32, 16),
   new THREE.ShaderMaterial({
     uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
@@ -73,7 +74,8 @@ scene.add(new THREE.Mesh(
     fragmentShader: `uniform vec3 top, bottom; varying vec3 vP;
       void main(){ float t = smoothstep(-0.05, 0.55, vP.y); gl_FragColor = vec4(mix(bottom, top, t), 1.0); }`,
   })
-));
+);
+scene.add(sky); // re-centred on the camera every frame, so the flight never leaves the sky
 
 /* ---------- lights ---------- */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x4a5a3a, 0.8);
@@ -87,8 +89,8 @@ scene.add(sun, sun.target);
 
 /* ---------- terrain ---------- */
 {
-  const W = 860, D = 260, geo = new THREE.PlaneGeometry(W, D, 400, 124).rotateX(-Math.PI / 2).toNonIndexed();
-  geo.translate(280, 0, 0);
+  const W = 1000, D = 260, geo = new THREE.PlaneGeometry(W, D, 465, 124).rotateX(-Math.PI / 2).toNonIndexed();
+  geo.translate(350, 0, 0);
   const p = geo.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) p.setY(i, H(p.getX(i), p.getZ(i)));
   const c = new THREE.Color();
@@ -114,7 +116,7 @@ scene.add(sun, sun.target);
 }
 
 /* ---------- water ---------- */
-const waterGeo = new THREE.PlaneGeometry(860, 260, 215, 65).rotateX(-Math.PI / 2).translate(280, -0.15, 0);
+const waterGeo = new THREE.PlaneGeometry(1000, 260, 250, 65).rotateX(-Math.PI / 2).translate(350, -0.15, 0);
 const waterBase = waterGeo.attributes.position.array.slice();
 const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({
   color: 0x3d86b8, flatShading: true, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.88,
@@ -131,13 +133,13 @@ scene.add(water);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
   let n = 0, tries = 0;
   while (n < N && tries++ < 40000) {
-    const x = rand(-80, 700), z = rand(-120, 120), h = H(x, z);
+    const x = rand(-80, 840), z = rand(-120, 120), h = H(x, z);
     if (h < 0.7 || h > 11) continue;
     if (Math.abs(x - RIVER_X) < 30 && Math.abs(z) < 7) continue;
     if (Math.abs(x - WET_X) < 40 && Math.abs(z) < 45) continue;
-    if (Math.hypot(x, z) < 14 || Math.hypot(x - PAD_END, z) < 14) continue;
+    if (Math.hypot(x, z) < 14 || Math.hypot(x - PAD_END, z) < 14 || Math.hypot(x - CITY.x, z - CITY.z) < 31) continue;
     if (Math.abs(z) < 10) continue; // keep the flight corridor open
-    if (z > -10 && z < 36 && [0, RIVER_X, VISTA_X, WET_X, ACM.x, STADIUM.x, HOUSE.x, PAD_END].some((sx) => Math.abs(x - sx) < 36)) continue; // camera sight lines
+    if (z > -10 && z < 36 && [0, RIVER_X, VISTA_X, WET_X, ACM.x, STADIUM.x, HOUSE.x, CITY.x, PAD_END].some((sx) => Math.abs(x - sx) < 36)) continue; // camera sight lines
     if (Math.hypot((x - STADIUM.x) / 40, (z - STADIUM.z) / 31) < 1) continue;
     if (Math.hypot(x - ACM.x, z - ACM.z) < 30) continue;
     const k = rand(0.7, 1.5);
@@ -280,7 +282,7 @@ function cloud(x, y, z, scale, color) {
   scene.add(g); clouds.push(g);
   return g;
 }
-for (let i = 0; i < 34; i++) cloud(rand(-60, 700), rand(30, 48), rand(-110, 110) * (Math.random() < 0.5 ? 1 : 0.6), rand(1, 2.2), 0xffffff);
+for (let i = 0; i < 34; i++) cloud(rand(-60, 820), rand(30, 48), rand(-110, 110) * (Math.random() < 0.5 ? 1 : 0.6), rand(1, 2.2), 0xffffff);
 const storm = [];
 for (let i = 0; i < 10; i++) {
   const side = i % 2 ? 1 : -1;
@@ -291,7 +293,7 @@ for (let i = 0; i < 10; i++) {
 const path = new THREE.CatmullRomCurve3([
   [0, 1.45, 0], [6, 5, -2], [28, 10, 4], [58, 9, 12], [90, 6.2, 11], [118, 10, 9],
   [148, 17, 0], [180, 20, 0], [210, 17, 2], [240, 9, 7], [268, 3.4, 7], [296, 6, 3], [318, 8.5, 7], [340, 9, 10], [372, 11, 10], [416, 14, 8],
-  [452, 15, 14], [488, 11, 15], [530, 6.5, 13], [560, 6, 8], [590, 4, 2], [PAD_END, 1.45, 0],
+  [452, 15, 14], [488, 11, 15], [530, 6.5, 13], [566, 9, 14], [604, 13, 15], [634, 15, 16], [668, 11, 9], [700, 6, 4], [PAD_END, 1.45, 0],
 ].map((a) => new THREE.Vector3(...a)), false, "centripetal", 0.5);
 const PATH_LEN = path.getLength();
 function nearestU(target) {
@@ -299,7 +301,7 @@ function nearestU(target) {
   for (let i = 0; i <= 2000; i++) { path.getPointAt(i / 2000, p); const d = p.distanceToSquared(target); if (d < bd) { bd = d; best = i / 2000; } }
   return best;
 }
-const STOPS = [0, ...[[90, 6.2, 11], [180, 20, 0], [268, 3.4, 7], [340, 9, 10], [452, 15, 14], [530, 6.5, 13]].map((a) => nearestU(new THREE.Vector3(...a))), 1];
+const STOPS = [0, ...[[90, 6.2, 11], [180, 20, 0], [268, 3.4, 7], [340, 9, 10], [452, 15, 14], [530, 6.5, 13], [634, 15, 16]].map((a) => nearestU(new THREE.Vector3(...a))), 1];
 
 // dotted flight path line
 {
@@ -820,10 +822,184 @@ for (let k = 0; k < 14; k++) for (const z of [-3.2, 3.2]) {
   scene.add(l); runway.push(l);
 }
 
+/* =========================================================
+   V1 · CITY SYSTEMS (night)
+   "Centralised decentralisation": several strong hubs joined by one
+   network, modelled loosely on Hyderabad. Trains and buses run on it.
+   Schematic, not a map: positions are chosen for readability.
+   ========================================================= */
+const vNear = () => 1 - clamp(Math.abs(cur - 7) * 1.4, 0, 1);
+const cityMovers = []; // { mesh, curve, speed, offset }
+const cityLight = new THREE.PointLight(0xc9b8ff, 0, 70, 1.3);
+{
+  const g = new THREE.Group();
+  g.position.set(CITY.x, 0.6, CITY.z);
+  const TOP = 0.52; // top of the base plate
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(27, 27.6, 0.5, 64), flat(0x1b2030, { roughness: 1 }));
+  plate.position.y = 0.25; plate.receiveShadow = true; g.add(plate);
+  const v = (x, z, y = TOP + 0.3) => new THREE.Vector3(x, y, z);
+
+  // hubs: Secunderabad in the middle, Lingampally west, LB Nagar–Nagole east, plus north and south
+  const HUBS = { sec: [0, 0, 1.5], west: [-18, 2, 1], east: [18, 1, 1], north: [1, -17, 1], south: [-2, 16, 1] };
+  const AIRPORT = [-16, 21];
+
+  // the Musi river runs west to east, and Durgam Cheruvu sits near the west hub
+  {
+    const river = new THREE.CatmullRomCurve3([v(-28, 10, 0), v(-17, 8.5, 0), v(-6, 6, 0), v(5, 7.5, 0), v(15, 6, 0), v(28, 8, 0)]);
+    const N = 80, half = 0.9, pos = [], idx = [];
+    for (let k = 0; k <= N; k++) {
+      const p = river.getPointAt(k / N), t = river.getTangentAt(k / N);
+      pos.push(p.x + t.z * half, TOP + 0.03, p.z - t.x * half, p.x - t.z * half, TOP + 0.03, p.z + t.x * half);
+      if (k) idx.push(2 * k - 2, 2 * k - 1, 2 * k, 2 * k - 1, 2 * k + 1, 2 * k);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    const waterM = new THREE.MeshStandardMaterial({ color: 0x2f7fb8, emissive: 0x0b2a4a, roughness: 0.2, side: THREE.DoubleSide });
+    g.add(new THREE.Mesh(geo, waterM));
+    const lake = new THREE.Mesh(new THREE.CircleGeometry(2.8, 24).rotateX(-Math.PI / 2), waterM);
+    lake.position.set(-10, TOP + 0.03, -7); g.add(lake);
+  }
+
+  // towers around every hub (taller at the centre) and low-rise housing spreading along the corridors
+  const towers = [], roofs = [];
+  for (const [hx, hz, size] of Object.values(HUBS)) {
+    const n = Math.round(16 * size);
+    for (let k = 0; k < n; k++) {
+      const a = rand(0, Math.PI * 2), r = rand(2.6, 6.5) * size, x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r;
+      const h = rand(1.2, 4.2) * size * size * (1.2 - r / (8 * size));
+      towers.push([x, z, rand(0.9, 1.6), h, rand(0.9, 1.6)]);
+    }
+  }
+  const corridor = (a, b, n) => {
+    for (let k = 0; k < n; k++) {
+      const q = rand(0.15, 0.85), side = (Math.random() < 0.5 ? -1 : 1) * rand(1.4, 3.4);
+      const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+      towers.push([a[0] + dx * q - (dz / L) * side, a[1] + dz * q + (dx / L) * side, rand(0.7, 1.1), rand(0.35, 0.9), rand(0.7, 1.1)]);
+    }
+  };
+  for (const k of ["west", "east", "north", "south"]) corridor(HUBS.sec, HUBS[k], 22);
+  corridor(HUBS.west, HUBS.north, 14); corridor(HUBS.north, HUBS.east, 14); corridor(HUBS.east, HUBS.south, 14); corridor(HUBS.south, HUBS.west, 14);
+  {
+    const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), flat(0x343c52, { roughness: 0.8 }), towers.length);
+    const lit = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), towers.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    towers.forEach(([x, z, w, h, d], k) => {
+      m.compose(new THREE.Vector3(x, TOP, z), q, new THREE.Vector3(w, h, d)); body.setMatrixAt(k, m);
+      m.compose(new THREE.Vector3(x, TOP + h + 0.04, z), q, new THREE.Vector3(w * 0.7, 0.08, d * 0.7)); lit.setMatrixAt(k, m);
+      lit.setColorAt(k, c.set(Math.random() < 0.75 ? 0xffd08a : 0x9fe8ff).multiplyScalar(rand(0.55, 1)));
+    });
+    body.castShadow = body.receiveShadow = true;
+    g.add(body, lit); roofs.push(lit);
+  }
+
+  // hub stations: a platform with a glowing ring; Secunderabad is the big one
+  for (const [hx, hz, size] of Object.values(HUBS)) {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(3.2 * size, 0.7, 2.2 * size), flat(0xe8ecf4, { roughness: 0.6 }));
+    st.position.set(hx, TOP + 0.35, hz); st.castShadow = true; g.add(st);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3 * size, 0.09, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7dffb0, toneMapped: false }));
+    ring.position.set(hx, TOP + 0.75, hz); g.add(ring);
+  }
+  // airport: a runway strip at the edge with its own 24x7 link
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 1.4), flat(0x4a5060)); apron.position.set(AIRPORT[0], TOP + 0.06, AIRPORT[1]); apron.rotation.y = 0.5; g.add(apron);
+
+  // the network: one system, different services
+  const P = (k) => v(HUBS[k][0], HUBS[k][1]);
+  const routes = [
+    { pts: [P("west"), P("north"), P("east"), P("south")], closed: true, color: 0xffa64d, movers: 6, speed: 0.035, r: 0.13 }, // rail loop (MMTS + intercity)
+    { pts: [P("west"), v(-9, 3), P("sec"), v(9, -1), P("east")], color: 0x6fe3ff, movers: 4, speed: 0.06, r: 0.16, express: true }, // metro, express west–centre–east
+    { pts: [P("north"), v(2, -8), P("sec"), v(-3, 8), P("south")], color: 0x7dffb0, movers: 3, speed: 0.05, r: 0.13 }, // metro north–south
+    { pts: [P("sec"), v(-6, 9), v(-12, 16), v(AIRPORT[0], AIRPORT[1])], color: 0xff7ad9, movers: 2, speed: 0.045, r: 0.1 }, // 24x7 airport link
+  ];
+  // bus feeder loops around the outer hubs
+  for (const k of ["west", "east", "north", "south"]) {
+    const [hx, hz] = HUBS[k], pts = [];
+    for (let n = 0; n < 6; n++) { const a = (n / 6) * Math.PI * 2; pts.push(v(hx + Math.cos(a) * 4.6, hz + Math.sin(a) * 3.8, TOP + 0.12)); }
+    routes.push({ pts, closed: true, color: 0x5dff9d, movers: 2, speed: 0.07, r: 0.06, bus: true });
+  }
+  for (const R of routes) {
+    const curve = new THREE.CatmullRomCurve3(R.pts, !!R.closed, "centripetal");
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 140, R.r, 6, !!R.closed), new THREE.MeshBasicMaterial({ color: R.color, toneMapped: false, transparent: true, opacity: R.bus ? 0.55 : 0.85 }));
+    g.add(tube);
+    for (let k = 0; k < R.movers; k++) {
+      const mesh = new THREE.Mesh(
+        R.bus ? new THREE.BoxGeometry(0.55, 0.3, 0.3) : new THREE.BoxGeometry(R.express ? 1.5 : 1.1, 0.34, 0.34),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(R.color).lerp(new THREE.Color(0xffffff), 0.55), toneMapped: false })
+      );
+      g.add(mesh);
+      cityMovers.push({ mesh, curve, speed: R.speed * (R.express ? 1.6 : 1), offset: k / R.movers, back: !R.closed && k % 2 === 1 });
+    }
+  }
+  cityLight.position.set(0, 10, 4); g.add(cityLight);
+  scene.add(g);
+}
+
+// hologram: the idea, with a live schematic of the network
+const cityBoard = holo({
+  w: 20, h: 8.8, px: 1000, near: vNear, caseId: "case-city", glow: 0x7dffb0,
+  draw: (c, W, H, t) => {
+    panelBg(c, W, H, "125,255,176");
+    txt(c, "CENTRALISED DECENTRALISATION", 30, 54, 30, "#ffffff", 700);
+    txt(c, "HYDERABAD · AS A NETWORK", W - 30, 54, 16, "rgba(220,255,235,.65)", 500, "right");
+    // schematic: 5 hubs, rail loop, metro cross, pulses travelling along it
+    const cx = W * 0.25, cy = H * 0.56, R = Math.min(W * 0.18, H * 0.32);
+    const hub = { sec: [cx, cy], west: [cx - R, cy], east: [cx + R, cy], north: [cx, cy - R * 0.82], south: [cx, cy + R * 0.82] };
+    const loop = [hub.west, hub.north, hub.east, hub.south, hub.west];
+    line(c, loop, "rgba(255,166,77,.85)", 4);
+    line(c, [hub.west, hub.sec, hub.east], "rgba(111,227,255,.95)", 6);
+    line(c, [hub.north, hub.sec, hub.south], "rgba(125,255,176,.9)", 4);
+    const along = (pts, q) => {
+      const segs = pts.length - 1, f = q * segs, i = Math.min(Math.floor(f), segs - 1), u = f - i;
+      return [lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u)];
+    };
+    for (const [pts, col, sp, n] of [[loop, "#ffd7ad", 0.08, 4], [[hub.west, hub.sec, hub.east], "#d8f7ff", 0.16, 2], [[hub.north, hub.sec, hub.south], "#dcffe9", 0.12, 2]]) {
+      for (let k = 0; k < n; k++) {
+        const q = (t * sp + k / n) % 1, [x, y] = along(pts, k % 2 ? 1 - q : q);
+        c.fillStyle = col; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
+      }
+    }
+    const names = { sec: "SECUNDERABAD", west: "LINGAMPALLY", east: "LB NAGAR", north: "NORTH", south: "SOUTH" };
+    for (const [k, [x, y]] of Object.entries(hub)) {
+      c.fillStyle = k === "sec" ? "#ffffff" : "#7dffb0"; c.beginPath(); c.arc(x, y, k === "sec" ? 13 : 9, 0, 7); c.fill();
+      txt(c, names[k], x, y + (k === "north" ? -20 : 32), 14, "rgba(230,255,240,.85)", 500, "center");
+    }
+    // ideas
+    const tx = W * 0.52;
+    const rows = [
+      ["5 strong hubs", "one integrated network"],
+      ["Secunderabad", "bus · metro · MMTS · rail under one roof"],
+      ["Live tracking", "every bus and train, with occupancy"],
+      ["Express metro", "Raidurg → Ameerpet → Nagole"],
+      ["Airport link", "24x7, because it's public transport"],
+    ];
+    rows.forEach(([a, b], k) => {
+      const y = 112 + k * 64;
+      txt(c, a, tx, y, 22, "#7dffb0", 700);
+      txt(c, b, tx, y + 26, 16, "rgba(230,255,240,.75)");
+    });
+    txt(c, "“A city is good only if people feel confident living at the boundaries.”", 30, H - 26, 16, "rgba(230,255,240,.7)");
+  },
+});
+placeHolo(cityBoard, CITY.x + 8, 15.5, CITY.z - 26, -0.3);
+
+function updateCity(t) {
+  const near = vNear();
+  cityLight.intensity = 45 * near;
+  if (near < 0.02) return;
+  const p = new THREE.Vector3(), tan = new THREE.Vector3();
+  for (const m of cityMovers) {
+    let q = (t * m.speed + m.offset) % 1;
+    if (m.back) q = 1 - q;
+    m.curve.getPointAt(q, p); m.curve.getTangentAt(q, tan);
+    m.mesh.position.copy(p);
+    m.mesh.rotation.y = Math.atan2(-tan.z, tan.x);
+  }
+}
+
 /* ---------- per-frame update for the projects leg ---------- */
 const camDir = new THREE.Vector3();
 function updateProjects(s, t, dt, u) {
   updateACM(t);
+  updateCity(t);
   const night = smooth(4.4, 5.6, s);
   const n1 = p1Near(), n2 = p2Near();
   stars.material.opacity = night * 0.9;
@@ -868,7 +1044,7 @@ function updateProjects(s, t, dt, u) {
   }
 
   // runway chase lights
-  const landAmt = smooth(6.3, 7, s);
+  const landAmt = smooth(7.3, 8, s);
   for (const l of runway) {
     const ph = ((t * 1.6 - l.userData.k * 0.12) % 1 + 1) % 1;
     l.visible = landAmt > 0.02;
@@ -944,6 +1120,7 @@ const ATMOS = [
   { top: C("#2a3570"), bottom: C("#ff9a62"), sun: C("#ffa868"), si: 1.7, hi: 0.6, fog: C("#e9a27a") }, // sunset (ACM)
   { top: C("#141a36"), bottom: C("#d9735e"), sun: C("#ff9a6a"), si: 0.9, hi: 0.45, fog: C("#7a4f5a") }, // dusk, floodlights on
   { top: C("#050916"), bottom: C("#1b2447"), sun: C("#9fb4ff"), si: 0.45, hi: 0.32, fog: C("#141b36") }, // night
+  { top: C("#060a1c"), bottom: C("#2b2150"), sun: C("#b9a8ff"), si: 0.5, hi: 0.36, fog: C("#1d1a3e") }, // city lights
   { top: C("#060a18"), bottom: C("#2a2552"), sun: C("#a9b8ff"), si: 0.45, hi: 0.32, fog: C("#1b1a3a") }, // night landing
 ];
 // camera offset relative to the drone, per waypoint
@@ -955,11 +1132,12 @@ const CAM = [
   new THREE.Vector3(-4, 4.5, 17),
   new THREE.Vector3(-5, 8, 21),
   new THREE.Vector3(3, 5.5, 21),
+  new THREE.Vector3(-14, 9, 20),
   new THREE.Vector3(-8, 4.5, 10),
 ];
-const SHIFT = [-0.2, 0.2, -0.2, 0.2, -0.2, 0.12, -0.12, 0];
-const SHIFTY = [0, 0, 0, 0, 0, 0, -0.1, -0.24]; // landing: keep the pad below the card
-const WPT = ["TAKEOFF · BGSU", "WP1 · RAMP BRIDGE", "WP2 · VISTA AIRSPACE", "WP3 · H2OHIO WETLAND", "L1 · ACM @ BGSU", "P1 · ATHLETICS AI", "P2 · ENERGY HOUSE", "LANDING"];
+const SHIFT = [-0.2, 0.2, -0.2, 0.2, -0.2, 0.12, -0.12, 0.16, 0];
+const SHIFTY = [0, 0, 0, 0, 0, 0, -0.1, -0.06, -0.24]; // landing: keep the pad below the card
+const WPT = ["TAKEOFF · BGSU", "WP1 · RAMP BRIDGE", "WP2 · VISTA AIRSPACE", "WP3 · H2OHIO WETLAND", "L1 · ACM @ BGSU", "P1 · ATHLETICS AI", "P2 · ENERGY HOUSE", "V1 · CITY SYSTEMS", "LANDING"];
 
 /* ---------- scroll ---------- */
 const sections = [...document.querySelectorAll("main section")];
@@ -985,7 +1163,7 @@ const tmp = new THREE.Color();
 let nudgeAt = -99, camInit = false, speedS = 0, flash = 0, nextFlash = 3, shift = SHIFT[0], shiftY = 0, frameN = 0;
 const hudEl = document.querySelector(".hud"), clickHint = document.getElementById("clickHint");
 const nextCue = document.getElementById("nextCue"), nextLabel = document.getElementById("nextLabel");
-const NEXT = ["", "Next · WP2 · VR flight training", "Next · WP3 · Wetland research", "Next · L1 · ACM President", "Next · Projects · AI for BGSU Athletics", "Next · P2 · Energy prediction", "Next · Landing · Contact"];
+const NEXT = ["", "Next · WP2 · VR flight training", "Next · WP3 · Wetland research", "Next · L1 · ACM President", "Next · Projects · AI for BGSU Athletics", "Next · P2 · Energy prediction", "Next · V1 · City systems", "Next · Landing · Contact"];
 nextCue.addEventListener("click", (e) => {
   e.preventDefault();
   const n = sections[(+nextCue.dataset.w || 0) + 1];
@@ -1090,7 +1268,7 @@ function frame() {
 
   updateProjects(s, t, dt, u);
 
-  for (const c of clouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 720) c.position.x = -80; }
+  for (const c of clouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 840) c.position.x = -80; }
 
   // camera
   off.copy(CAM[i]).lerp(CAM[i + 1], e);
@@ -1102,6 +1280,8 @@ function frame() {
   const minY = H(camera.position.x, camera.position.z) + 1.2;
   if (camera.position.y < minY) camera.position.y = minY;
   camera.lookAt(drone.position);
+  sky.position.copy(camera.position);
+  stars.position.copy(camera.position);
   const wantShift = mobile() ? 0 : lerp(SHIFT[i], SHIFT[i + 1], e);
   shift = snap ? wantShift : lerp(shift, wantShift, 0.15);
   shiftY = lerp(shiftY, mobile() ? lerp(i === 0 ? -0.04 : 0.13, 0.13, e) : lerp(SHIFTY[i], SHIFTY[i + 1], e), snap ? 1 : 0.15);
@@ -1115,13 +1295,14 @@ function frame() {
     hud.bat.textContent = Math.round(100 - u * 71);
     const w = Math.round(s);
     hud.wpt.textContent = WPT[w];
-    const proj = w >= 5 && w <= 6;
-    hud.mode.textContent = w === 4 ? "LEADERSHIP" : w >= 5 ? (w === 7 ? "RTB" : "PROJECTS") : "WORK";
-    hudEl.classList.toggle("proj", w >= 5);
+    const hasHolo = w >= 5 && w <= 7; // P1, P2 and V1 have clickable holograms
+    hud.mode.textContent = ["WORK", "WORK", "WORK", "WORK", "LEADERSHIP", "PROJECTS", "PROJECTS", "CITY", "RTB"][w];
+    hudEl.classList.toggle("proj", w >= 5 && w !== 7);
+    hudEl.classList.toggle("city", w === 7);
     hudEl.classList.toggle("ldr", w === 4);
-    clickHint.classList.toggle("show", proj && Math.abs(s - w) < 0.25 && !anyDialogOpen());
+    clickHint.classList.toggle("show", hasHolo && Math.abs(s - w) < 0.25 && !anyDialogOpen());
     // smaller "scroll down" cue at every stop after the first screen
-    const showCue = w >= 1 && w <= 6 && Math.abs(s - w) < 0.3 && document.body.classList.contains("flying") && !anyDialogOpen();
+    const showCue = w >= 1 && w <= 7 && Math.abs(s - w) < 0.3 && document.body.classList.contains("flying") && !anyDialogOpen();
     nextCue.classList.toggle("show", showCue);
     if (showCue && nextCue.dataset.w !== String(w)) {
       nextCue.dataset.w = w;

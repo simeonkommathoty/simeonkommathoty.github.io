@@ -13,12 +13,12 @@ Plain static files, served by GitHub Pages from `main`. There is no build step.
 | `main.js` | The three.js world and flight. Loaded on demand by `ui.js` |
 | `style.css` | Styles for the main page, including plain mode |
 | `resume.html` | Source for `resume.pdf` (one US Letter page) |
-| `notes/` | Plain reading pages, e.g. the Hyderabad transit notes |
+| `notes/hyderabad.html` | The full essay behind stop V1 (city systems), with a schematic network map |
 | `og.png` | The 1200×630 preview image for link shares |
 
 ## Waypoints
 
-The sections inside `<main>` map one to one onto the flight's stops. `main.js` has one entry per stop in `STOPS`, `ATMOS`, `CAM`, `SHIFT`, `SHIFTY`, `WPT` and `NEXT`. To add or remove a stop, change all of these together.
+The sections inside `<main>` map one to one onto the flight's stops: T/O, WP1–WP3 (work), L1 (leadership), P1–P2 (projects), V1 (city systems) and LDG. `main.js` has one entry per stop in `STOPS`, `ATMOS`, `CAM`, `SHIFT`, `SHIFTY`, `WPT` and `NEXT`. To add or remove a stop, change all of these together.
 
 Content after `</main>` (the debrief) is outside the flight: the drone stays parked on the runway.
 
