@@ -894,14 +894,23 @@ addEventListener("pointermove", (e) => {
 });
 addEventListener("click", (e) => { const m = pick(e); if (m) openCase(m.userData.caseId); });
 function anyDialogOpen() { return !!document.querySelector("dialog[open]"); }
+// Each case study has its own URL (#case-athletics, #case-energy) so it can be linked to directly.
 function openCase(id) {
   const d = document.getElementById(id);
-  if (d && !d.open) d.showModal();
+  if (!d || d.open) return;
+  d.showModal();
+  history.replaceState(null, "", "#" + id);
 }
-document.querySelectorAll("[data-case]").forEach((b) => b.addEventListener("click", () => openCase(b.dataset.case)));
+document.querySelectorAll("[data-case]").forEach((b) => b.addEventListener("click", (e) => {
+  e.preventDefault();
+  openCase(b.dataset.case);
+}));
 document.querySelectorAll("dialog.case").forEach((d) => {
   d.querySelector(".close").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); // backdrop
+  d.addEventListener("close", () => {
+    if (location.hash === "#" + d.id) history.replaceState(null, "", location.pathname + location.search);
+  });
 });
 
 /* ---------- drone ---------- */
@@ -1156,6 +1165,7 @@ cur = target;
 path.getPointAt(uFromS(cur), prevP);
 frame();
 if (!snap) requestAnimationFrame(() => setTimeout(() => document.getElementById("loader").classList.add("done"), 900));
+if (location.hash.startsWith("#case-")) openCase(location.hash.slice(1));
 
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
@@ -1214,4 +1224,7 @@ document.querySelectorAll("main .card:not(.hero)").forEach((card) => {
 /* ---------- reveal cards ---------- */
 const io = new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting && en.target.classList.add("in")), { threshold: 0.3 });
 sections.forEach((s) => io.observe(s));
+// After landing, the flight readout is done: hide it so it doesn't cover the debrief.
+new IntersectionObserver(([en]) => document.body.classList.toggle("debriefing", en.isIntersecting), { rootMargin: "0px 0px -40% 0px" })
+  .observe(document.getElementById("debrief"));
 document.getElementById("yr").textContent = new Date().getFullYear();
